@@ -1,0 +1,10 @@
+name = "uzpic-ai-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GROQ_MODEL = "openai/gpt-oss-120b"
+GEMINI_MODEL = "gemini-2.5-flash"
+
+# API keys are NOT stored in this file.
+# Add GROQ_API_KEY and GEMINI_API_KEY as encrypted Worker Secrets in Cloudflare.
