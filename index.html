@@ -391,8 +391,8 @@ function refreshTTSVoices(resetSelection=false){
  const voices=window.speechSynthesis.getVoices();
  const languageCode=lang.split("-")[0];
  const matches=voices.filter(v=>(v.lang||"").toLowerCase().replace("_","-").startsWith(languageCode+"-")||(v.lang||"").toLowerCase()===lang);
- const maleHints=/(male|man|david|mark|guy|james|daniel|george|alex|tom|fred|aaron|andrew|brian|eric|jason|lee|oliver|ryan|jorge|thomas|sardor|abr(or)?|akmal|jamshid|bobur|bekzod|nodir|shahzod)/i;
- const femaleHints=/(female|woman|zira|samantha|victoria|susan|karen|ava|jenny|aria|sara|linda|hazel|sophie|monica|madina|sevara|malika|zilola|gulnoza|shahnoza|nodira)/i;
+ const maleHints=/(male|man|david|mark|guy|james|daniel|george|alex|tom|fred|aaron|andrew|brian|eric|jason|lee|oliver|ryan|jorge|thomas|sardor|abr(or)?|akmal|jamshid|bobur|bekzod|nodir|shahzod|pavel|paul|dmitry|dmitri|ivan|yuri|yury|maksim|maxim|sergey|sergei|andrey|andrei|alexey|aleksey|nikolai|nikolay|mikhail|vladimir|oleg|kirill|арт[её]м|павел|дмитри[йя]|иван|юри[йя]|максим|серге[йя]|андре[йя]|алекс[её]й|никола[йя]|михаил|владимир|олег|кирилл)/i;
+ const femaleHints=/(female|woman|zira|samantha|victoria|susan|karen|ava|jenny|aria|sara|linda|hazel|sophie|monica|madina|sevara|malika|zilola|gulnoza|shahnoza|nodira|irina|svetlana|elena|daria|darya|katya|anna|maria|mariya|olga|tatiana|tatyana|ekaterina|natalia|natalya|anastasia|alina|vera|людмила|ирина|светлана|елена|дарья|дария|катя|анна|мария|ольга|татьяна|екатерина|наталья|анастасия|алина|вера)/i;
  const identifyGender=v=>{
   const label=(v.name||"")+" "+(v.voiceURI||"");
   if(femaleHints.test(label))return "female";
