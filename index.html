@@ -183,31 +183,85 @@ async function chat(){
   box.textContent="Chat hozir javob bera olmadi: "+message+". Bepul AI xizmati vaqtincha band yoki cheklangan bo‘lishi mumkin.";
  }finally{clearTimeout(timer);send.disabled=false;send.textContent=old;}
 }
-function setTTSLanguage(lang,button){const field=document.getElementById("ttsLang");if(field)field.value=lang;document.querySelectorAll(".language-option").forEach(el=>el.classList.toggle("active",el===button));refreshTTSVoices();}
-function syncTTSChoiceCards(selector,value){document.querySelectorAll(selector+" .tts-choice").forEach(button=>{const active=button.dataset.value===String(value);button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});}
-function chooseTTSGender(value){const select=document.getElementById("ttsGender");if(select)select.value=value;syncTTSChoiceCards(".gender-choices",value);refreshTTSVoices();}
-function chooseTTSRate(value){const select=document.getElementById("ttsRate");if(select)select.value=value;syncTTSChoiceCards(".rate-choices",value);}
-function refreshTTSVoices(){
+function setTTSLanguage(lang,button){
+ const allowed=["uz-UZ","ru-RU","en-US"];
+ if(!allowed.includes(lang))return;
+ const field=document.getElementById("ttsLang");
+ if(field)field.value=lang;
+ document.querySelectorAll(".language-option").forEach(el=>{
+  const active=el.dataset.lang===lang;
+  el.classList.toggle("active",active);
+  el.setAttribute("aria-pressed",String(active));
+ });
+ const status=document.getElementById("ttsStatus");
+ if(status)status.textContent="Til o‘zgartirildi: "+({ "uz-UZ":"O‘zbekcha","ru-RU":"Русский","en-US":"English"}[lang])+". Shu tilning ovozlari qidirilmoqda…";
+ refreshTTSVoices(true);
+}
+function syncTTSChoiceCards(selector,value){
+ document.querySelectorAll(selector+" .tts-choice").forEach(button=>{
+  const active=button.dataset.value===String(value);
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-pressed",String(active));
+ });
+}
+function chooseTTSGender(value){
+ if(!["male","female","all"].includes(value))return;
+ const select=document.getElementById("ttsGender");
+ if(select)select.value=value;
+ syncTTSChoiceCards(".gender-choices",value);
+ refreshTTSVoices(true);
+}
+function chooseTTSRate(value){
+ const select=document.getElementById("ttsRate");
+ if(select)select.value=value;
+ syncTTSChoiceCards(".rate-choices",value);
+}
+function refreshTTSVoices(resetSelection=false){
  const select=document.getElementById("ttsVoice"),status=document.getElementById("ttsStatus");
  if(!select||!("speechSynthesis" in window))return;
  const lang=(document.getElementById("ttsLang")?.value||"uz-UZ").toLowerCase();
  const gender=document.getElementById("ttsGender")?.value||"male";
  const voices=window.speechSynthesis.getVoices();
- const matches=voices.filter(v=>v.lang.toLowerCase()===lang||(lang!=="uz-uz"&&v.lang.toLowerCase().startsWith(lang.slice(0,2)+"-")));
- const maleHints=/(male|man|david|mark|guy|james|daniel|george|alex|tom|fred|aaron|andrew|brian|eric|jason|lee|oliver|ryan)/i;
- const femaleHints=/(female|woman|zira|samantha|victoria|susan|karen|ava|jenny|aria|sara|linda)/i;
- const chosen=gender==="male"?matches.filter(v=>maleHints.test(v.name)):gender==="female"?matches.filter(v=>femaleHints.test(v.name)):matches;
- select.innerHTML="";
+ const languageCode=lang.split("-")[0];
+ const matches=voices.filter(v=>(v.lang||"").toLowerCase().replace("_","-").startsWith(languageCode+"-")||(v.lang||"").toLowerCase()===lang);
+ const maleHints=/(male|man|david|mark|guy|james|daniel|george|alex|tom|fred|aaron|andrew|brian|eric|jason|lee|oliver|ryan|jorge|thomas)/i;
+ const femaleHints=/(female|woman|zira|samantha|victoria|susan|karen|ava|jenny|aria|sara|linda|hazel|sophie|monica)/i;
+ const identifyGender=v=>{
+  const label=(v.name||"")+" "+(v.voiceURI||"");
+  if(maleHints.test(label))return "male";
+  if(femaleHints.test(label))return "female";
+  return "unknown";
+ };
+ const genderMatches=gender==="all"?matches:matches.filter(v=>identifyGender(v)===gender);
+ const chosen=genderMatches.length?genderMatches:matches;
+ const previous=resetSelection?"":select.value;
+ select.replaceChildren();
  if(!chosen.length){
   select.disabled=true;
-  const o=document.createElement("option");o.value="";o.textContent=matches.length?"Tanlangan ovoz turi topilmadi":"Bu til uchun ovoz paketi yo‘q";select.appendChild(o);
-  if(status)status.textContent=matches.length?(gender==="male"?"Bu tilda erkak ovozi aniqlanmadi. Boshqa ovoz turini tanlang.":"Bu tilda ayol ovozi aniqlanmadi. Boshqa ovoz turini tanlang."):(lang==="uz-uz"?"Telefoningizda o‘zbekcha TTS ovozi mavjud emas. Ruscha yoki inglizcha ovozni tanlang.":"Telefoningizda ushbu til uchun TTS ovozi mavjud emas. Telefon sozlamalaridan ovoz paketini o‘rnating.");
+  const o=document.createElement("option");
+  o.value="";
+  o.textContent=voices.length?"Bu til uchun ovoz topilmadi":"Ovozlar hali yuklanmadi";
+  select.appendChild(o);
+  if(status)status.textContent=voices.length
+   ?(lang==="uz-uz"?"Qurilmada o‘zbekcha ovoz paketi yo‘q. Telefoningizga o‘zbekcha TTS ovozini o‘rnating.":"Qurilmada tanlangan til uchun ovoz paketi yo‘q. Telefonning TTS sozlamalarini tekshiring.")
+   :"Ovozlar yuklanmoqda. Bir necha soniya kuting…";
   return;
  }
  select.disabled=false;
- chosen.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" · "+v.lang;select.appendChild(o);});
- select.value=chosen[0].name;
- if(status)status.textContent="Ovoz tayyor: "+chosen.length+" ta variant."; 
+ chosen.forEach(v=>{
+  const o=document.createElement("option");
+  o.value=v.name;
+  o.textContent=v.name+" · "+v.lang;
+  select.appendChild(o);
+ });
+ const stillAvailable=chosen.some(v=>v.name===previous);
+ select.value=stillAvailable?previous:chosen[0].name;
+ const genderMatched=gender==="all"||genderMatches.length>0;
+ if(status){
+  status.textContent=genderMatched
+   ?"Tanlangan til uchun "+chosen.length+" ta ovoz topildi."
+   :"Qurilma ovozlarning erkak/ayol turini aniq ko‘rsatmaydi. Til o‘zgarmadi; mavjud ovozlar ro‘yxatidan keraklisini tanlang.";
+ }
 }
 if("speechSynthesis" in window){window.speechSynthesis.onvoiceschanged=refreshTTSVoices;setTimeout(refreshTTSVoices,300);}
 function speakText(text,language,rate){
@@ -215,11 +269,17 @@ function speakText(text,language,rate){
  const voices=window.speechSynthesis.getVoices();
  const voiceName=document.getElementById("ttsVoice")?.value||"";
  const voice=voices.find(v=>v.name===voiceName);
- if(!voice)throw new Error(language==="uz-UZ"?"Telefoningizda mos o‘zbekcha ovoz topilmadi. Telefon sozlamalaridan matnni ovozga aylantirish ovoz paketini o‘rnating yoki boshqa tilni tanlang.":"Tanlangan til uchun ovoz topilmadi. Ovoz paketini tekshiring.");
+ const requested=(language||document.getElementById("ttsLang")?.value||"uz-UZ").toLowerCase().split("-")[0];
+ if(!voice)throw new Error("Tanlangan til uchun ovoz topilmadi. Ovoz variantini tanlang yoki qurilmangizga shu tilning TTS paketini o‘rnating.");
+ const actual=(voice.lang||"").toLowerCase().replace("_","-").split("-")[0];
+ if(actual!==requested)throw new Error("Tanlangan ovoz tili mos emas. "+({uz:"O‘zbekcha",ru:"Ruscha",en:"Inglizcha"}[requested]||requested)+" ovoz variantini tanlang.");
  window.speechSynthesis.cancel();
  const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang=voice.lang;utterance.voice=voice;utterance.rate=Number(rate)||0.9;utterance.pitch=1;
- utterance.onstart=()=>{const s=document.getElementById("ttsStatus");if(s)s.textContent="Ovoz chiqarib o‘qilmoqda: "+voice.name;};
+ utterance.lang=voice.lang;
+ utterance.voice=voice;
+ utterance.rate=Number(rate)||1;
+ utterance.pitch=1;
+ utterance.onstart=()=>{const s=document.getElementById("ttsStatus");if(s)s.textContent="Ovoz chiqarib o‘qilmoqda: "+voice.name+" ("+voice.lang+")";};
  utterance.onend=()=>{const s=document.getElementById("ttsStatus");if(s)s.textContent="O‘qish tugadi.";};
  utterance.onerror=()=>{const s=document.getElementById("ttsStatus");if(s)s.textContent="Ovoz ijro etilmadi. Telefonning TTS sozlamalarini tekshiring.";};
  window.speechSynthesis.speak(utterance);
