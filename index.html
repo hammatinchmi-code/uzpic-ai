@@ -33,17 +33,17 @@ function buildImagePrompt(raw, style){
  const input=raw.trim();
  const normalized=input.toLocaleLowerCase("uz").replace(/[.,!?]/g,"").trim();
  const known={
-  "toshkent":"TASHKENT CITYSCAPE, UZBEKISTAN. A wide panoramic aerial establishing view of the real city of Tashkent. Show the recognizable Tashkent TV Tower prominently in the skyline, modern Central Asian buildings, broad tree-lined avenues, parks and distant mountains under warm clear daylight. The entire image is an urban landscape and architecture photograph. No person is the subject.",
-  "ташкент":"TASHKENT CITYSCAPE, UZBEKISTAN. A wide panoramic aerial establishing view of the real city of Tashkent. Show the recognizable Tashkent TV Tower prominently in the skyline, modern Central Asian buildings, broad tree-lined avenues, parks and distant mountains under warm clear daylight. The entire image is an urban landscape and architecture photograph. No person is the subject.",
-  "tashkent":"TASHKENT CITYSCAPE, UZBEKISTAN. A wide panoramic aerial establishing view of the real city of Tashkent. Show the recognizable Tashkent TV Tower prominently in the skyline, modern Central Asian buildings, broad tree-lined avenues, parks and distant mountains under warm clear daylight. The entire image is an urban landscape and architecture photograph. No person is the subject.",
-  "samarqand":"SAMARKAND CITYSCAPE, UZBEKISTAN. Wide architectural travel photograph of Registan Square, three monumental blue-tiled madrasas, intricate mosaics and a vivid open sky. Architecture and square fill the frame; no portrait.",
-  "samarkand":"SAMARKAND CITYSCAPE, UZBEKISTAN. Wide architectural travel photograph of Registan Square, three monumental blue-tiled madrasas, intricate mosaics and a vivid open sky. Architecture and square fill the frame; no portrait.",
-  "buxoro":"BUKHARA CITYSCAPE, UZBEKISTAN. Wide travel photograph of the Poi-Kalyan complex, historic brick minarets, blue domes and ancient streets in warm daylight. Architecture fills the frame; no portrait.",
-  "bukhara":"BUKHARA CITYSCAPE, UZBEKISTAN. Wide travel photograph of the Poi-Kalyan complex, historic brick minarets, blue domes and ancient streets in warm daylight. Architecture fills the frame; no portrait."
+  "toshkent":"TASHKENT CITYSCAPE, UZBEKISTAN. A wide panoramic aerial view of the real city of Tashkent with the recognizable Tashkent TV Tower, modern Central Asian buildings, tree-lined avenues and parks. Cityscape and architecture are the subject, not a portrait.",
+  "ташкент":"TASHKENT CITYSCAPE, UZBEKISTAN. A wide panoramic aerial view of the real city of Tashkent with the recognizable Tashkent TV Tower, modern Central Asian buildings, tree-lined avenues and parks. Cityscape and architecture are the subject, not a portrait.",
+  "tashkent":"TASHKENT CITYSCAPE, UZBEKISTAN. A wide panoramic aerial view of the real city of Tashkent with the recognizable Tashkent TV Tower, modern Central Asian buildings, tree-lined avenues and parks. Cityscape and architecture are the subject, not a portrait.",
+  "samarqand":"SAMARKAND, UZBEKISTAN. Wide architectural view of Registan Square with its three monumental blue-tiled madrasas and intricate mosaics. Architecture is the subject.",
+  "samarkand":"SAMARKAND, UZBEKISTAN. Wide architectural view of Registan Square with its three monumental blue-tiled madrasas and intricate mosaics. Architecture is the subject.",
+  "buxoro":"BUKHARA, UZBEKISTAN. Wide travel photograph of the Poi-Kalyan complex, historic brick minarets, blue domes and ancient streets. Architecture is the subject.",
+  "bukhara":"BUKHARA, UZBEKISTAN. Wide travel photograph of the Poi-Kalyan complex, historic brick minarets, blue domes and ancient streets. Architecture is the subject."
  };
  const subject=known[normalized]||input;
- const styleText={"Realistik":"photorealistic travel photography, natural colors, crisp architectural detail","Anime":"anime illustration","3D":"high quality 3D rendered artwork","Roblox":"Roblox-inspired blocky 3D game world and characters","2D":"clean 2D digital illustration","Stickman":"simple expressive stickman cartoon illustration"}[style]||"high quality digital artwork";
- return "IMPORTANT: depict ONLY this requested subject, not an unrelated subject. Main subject: "+subject+". If the prompt names a place or city, create a wide establishing cityscape showing its buildings and landmarks; never create a human face or portrait. Composition: "+styleText+". Sharp focus, clear details, balanced lighting, coherent scene. No captions, no typography, no watermark requested.";
+ const styleText={"Realistik":"photorealistic, natural lighting and realistic textures","Anime":"anime illustration","3D":"high quality 3D rendered artwork","Roblox":"Roblox-inspired blocky 3D game aesthetic","2D":"clean 2D digital illustration","Stickman":"simple expressive stickman cartoon illustration"}[style]||"high quality digital artwork";
+ return "Accurately illustrate this exact user request: "+input+". Preserve the requested subject, objects, number of objects, people, appearance, colors, clothing, pose, action, setting, time of day and spatial relationships. Do not change the subject or substitute an unrelated image. Do not invent prominent elements that the user did not ask for. If the prompt is brief, make a simple faithful image of the named subject. Subject guidance: "+subject+". Art style: "+styleText+". Clear composition, coherent details and sharp focus. Do not add text, logos or watermarks unless explicitly requested.";
 }
 function buildNegativePrompt(raw){
  const n=raw.trim().toLocaleLowerCase("uz");
@@ -60,7 +60,7 @@ async function generate(){
  const dims={"1:1":[1024,1024],"16:9":[1792,1024],"9:16":[1024,1792]}[ratio]||[1024,1024];
  const fullPrompt=buildImagePrompt(p,style);
  const negative=buildNegativePrompt(p);
- const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+"?model=flux&width="+dims[0]+"&height="+dims[1]+"&enhance=false&safe=true&negative_prompt="+encodeURIComponent(negative)+"&seed="+Math.floor(Math.random()*1000000);
+ const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+"?model=flux&width="+dims[0]+"&height="+dims[1]+"&enhance=true&safe=true&nologo=true&private=true&negative_prompt="+encodeURIComponent(negative)+"&seed="+Math.floor(Math.random()*1000000);
  box.replaceChildren();
  const status=document.createElement("p");status.textContent="Rasm yaratilmoqda… Odatda bir necha soniyadan 1 daqiqagacha vaqt olishi mumkin.";box.appendChild(status);
  const img=document.createElement("img");img.alt="UZPIC AI yaratgan rasm";img.className="generated-image";
