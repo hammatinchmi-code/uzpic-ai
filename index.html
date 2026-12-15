@@ -432,9 +432,9 @@ async function generate(){
  const styleText={"Realistik":"photorealistic, realistic materials and natural lighting","Anime":"anime illustration","3D":"high quality 3D render","Roblox":"Roblox-style blocky 3D game art","2D":"2D digital illustration","Stickman":"simple stickman cartoon"}[style]||"digital artwork";
  const fullPrompt=buildImagePrompt(p,style)+" Style details: "+styleText+".";
  box.replaceChildren();const status=document.createElement("p");status.textContent="Bepul AI Horde navbatiga yuborilmoqda… Rasm tayyor bo‘lishi ko‘ngilli serverlar bandligiga qarab bir necha daqiqa olishi mumkin.";box.appendChild(status);
- const button=document.querySelector("#imagePanel button[onclick*='generate']");
+ const button=document.querySelector("#imagePanel .image-generate-btn");
  if(button){button.disabled=true;button.dataset.oldText=button.textContent;button.textContent="Yaratilmoqda…";}
- const headers={"Content-Type":"application/json","Accept":"application/json","apikey":"0000000000","Client-Agent":"UZPIC-AI:1.0:public-web"};
+ const headers={"Content-Type":"application/json","Accept":"application/json","apikey":"0000000000","Client-Agent":"UZPIC-AI:1.0:https://github.com/hammatinchmi-code/uzpic-ai"};
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),300000);
  async function api(path,options={}){
   const response=await fetch("https://aihorde.net/api/v2"+path,{...options,headers:{...headers,...(options.headers||{})},signal:controller.signal,cache:"no-store"});
