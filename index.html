@@ -177,6 +177,31 @@ header,.nav,.brand,.brand *,.nav-tools,.lang-picker,.lang-trigger,.login-btn{tra
  .lang-trigger{min-width:58px;padding:7px}
  .login-btn{font-size:12px;padding:7px 8px}
 }
+
+/* Readability and contrast improvements for desktop and laptop screens */
+:root{--muted:#c2c9e2!important;--line:#3b4775!important}
+body{color:#fff!important;font-size:16px;line-height:1.65}
+.links{color:#e0e6fb!important;font-weight:650}
+.hero h1{color:#fff!important;font-weight:900;letter-spacing:-1.4px;text-shadow:0 2px 18px #0008}
+.grad{background:linear-gradient(90deg,#e2d9ff 0%,#a9eaff 55%,#72e4ff 100%)!important;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 2px 5px #0007)}
+.hero p,.heading p,.muted,.card p{color:#d0d7ee!important}
+.pill{color:#eee9ff!important;font-weight:750;background:#30245f;border-color:#9d87ff}
+.btn{color:#fff!important;font-weight:750;text-shadow:0 1px 2px #0005}
+.primary{background:linear-gradient(110deg,#7548ff,#087fc8)!important;box-shadow:0 5px 18px #1479d955}
+.heading h2,.card h3,.panel h3{color:#fff!important;text-shadow:0 1px 8px #0006}
+.field{color:#fff!important;font-size:16px}
+.field::placeholder{color:#c0c9e3!important;opacity:1}
+.result{color:#e0e6f7!important}
+footer{color:#c7cee5!important}
+@media(min-width:701px){
+ .wrap{max-width:1180px}
+ .hero{padding:92px 0 72px}
+ .hero p{font-size:19px}
+ .heading h2{font-size:34px}
+ .card p,.panel p,.side button,.links a{font-size:16px}
+ .btn{font-size:16px}
+}
+
 </style></head><body>
 <header><div class="wrap nav"><a class="brand notranslate" translate="no" lang="en" href="#" aria-label="UZPIC AI"><span class="logo">✦</span>UZPIC <span class="grad">AI</span></a><nav class="links"><a href="#features" data-key="features">Imkoniyatlar</a><a href="#studio" data-key="studio">Studio</a><a href="#about" data-key="about">Haqida</a><a href="https://t.me/rustam_bro" target="_blank" data-key="contact">Aloqa</a></nav><div class="tools nav-tools"><div class="lang-picker" id="langPicker"><button type="button" class="btn lang-trigger" id="langTrigger" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" onclick="toggleLangMenu()"><span class="lang-trigger-globe">◎</span><span id="langCurrent">UZ</span><span class="lang-chevron">⌄</span></button><div class="lang-menu hidden" id="langMenu" role="menu" aria-label="Sayt tilini tanlang"><button type="button" class="lang-option active" data-lang="uz" role="menuitemradio" aria-checked="true" onclick="chooseSiteLanguage('uz')"><span class="lang-flag">🇺🇿</span><span class="lang-option-copy"><b>O‘zbekcha</b><small>Uzbek</small></span><span class="lang-option-code">UZ</span><span class="lang-option-check">✓</span></button><button type="button" class="lang-option" data-lang="en" role="menuitemradio" aria-checked="false" onclick="chooseSiteLanguage('en')"><span class="lang-flag">🇺🇸</span><span class="lang-option-copy"><b>English</b><small>English</small></span><span class="lang-option-code">EN</span><span class="lang-option-check">✓</span></button><button type="button" class="lang-option" data-lang="ru" role="menuitemradio" aria-checked="false" onclick="chooseSiteLanguage('ru')"><span class="lang-flag">🇷🇺</span><span class="lang-option-copy"><b>Русский</b><small>Russian</small></span><span class="lang-option-code">RU</span><span class="lang-option-check">✓</span></button></div><select class="hidden" id="lang" aria-label="Language"><option value="uz">UZ</option><option value="en">EN</option><option value="ru">RU</option></select></div><button class="btn login-btn" onclick="showAuth()" data-key="login">Kirish</button></div></div></header>
 <main class="wrap"><section class="hero"><span class="pill">✦ <span data-key="badge">Yangi avlod ijodiy AI platformasi</span></span><h1 data-key="headline">G‘oyalaringizni <span class="grad">cheksiz imkoniyatga</span> aylantiring</h1><p data-key="intro">Savollarga javob, yangi g‘oyalar va tasvirlar uchun yagona ijodiy makon.</p><div class="actions"><a href="#studio"><button class="btn primary" data-key="start">Bepul boshlash →</button></a><a href="#features"><button class="btn" data-key="explore">Imkoniyatlar</button></a></div></section>
