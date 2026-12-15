@@ -331,8 +331,17 @@ async function chat(){
  }
  try{
   let answer="",errors=[];
+  const secureBackend=(document.querySelector('meta[name="uzpic-api-base"]')?.content||"").trim().replace(/\/+$/,"");
+  if(secureBackend){
+   try{
+    const response=await fetch(secureBackend+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages}),signal:controller.signal,cache:"no-store"});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||typeof data.answer!=="string"||!data.answer.trim())throw new Error(data.error||"Backend javob bermadi (HTTP "+response.status+").");
+    answer=data.answer.trim();
+   }catch(e){errors.push("Secure backend: "+(e.message||e));}
+  }
   const base="https://ai-gateway.kilo.ai/api/v1";
-  try{answer=await completion(base,"kilo-auto/free");}catch(e){errors.push(e.message);}
+  if(!answer)try{answer=await completion(base,"kilo-auto/free");}catch(e){errors.push(e.message);}
   if(!answer&&!controller.signal.aborted){
    box.textContent="Asosiy bepul model band. Eng yaxshi mavjud zaxira modellar tekshirilmoqda…";
    try{
