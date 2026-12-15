@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="uz" translate="no" class="notranslate"><head>
-<meta name="uzpic-build" content="2026-12-15-pollinations-legacy-image-v1">
+<meta name="uzpic-build" content="2026-12-15-google-flow-free-handoff-v1">
 <meta name="google" content="notranslate">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -438,7 +438,7 @@ function generate(){
  const ratio=document.getElementById("ratio").value;
  const style=document.getElementById("style").value;
  const ratioText={"1:1":"square 1:1 composition","16:9":"wide landscape 16:9 composition","9:16":"vertical portrait 9:16 composition"}[ratio]||"square composition";
- const fullPrompt=buildImagePrompt(p,style)+"\\n\\nOUTPUT FORMAT: "+ratioText+". In Google Flow, choose Image and set the same aspect ratio before generating.";
+ const fullPrompt=buildImagePrompt(p,style)+"\n\nOUTPUT FORMAT: "+ratioText+". In Google Flow, choose Image and set the same aspect ratio before generating.";
  box.replaceChildren();
  const title=document.createElement("p");
  title.textContent="Google Flow uchun tayyor prompt:";
