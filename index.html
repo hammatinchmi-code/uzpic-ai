@@ -142,17 +142,43 @@ async function chat(){
  const input=document.getElementById("question"),q=input.value.trim(),box=document.getElementById("chatResult"),send=document.getElementById("sendBtn");
  if(!q){box.textContent="Avval savolingizni yozing.";return;}
  if(!navigator.onLine){box.textContent="Internet aloqasi yo‘q. Ulanishni tekshirib qayta urinib ko‘ring.";return;}
- send.disabled=true;const old=send.textContent;send.textContent="Javob tayyorlanmoqda…";box.textContent="Bepul AI modeli javob tayyorlamoqda…";
+ send.disabled=true;const old=send.textContent;send.textContent="Javob tayyorlanmoqda…";box.textContent="UZPIC AI javob tayyorlamoqda…";
  const messages=[{role:"system",content:"You are UZPIC AI, a helpful, honest assistant. Answer in the same language as the user. Be accurate and clear. If uncertain, say so. Do not invent facts. Keep answers age-appropriate."},...chatHistory.slice(-8),{role:"user",content:q}];
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),55000);
+ const base="https://ai-gateway.kilo.ai/api/v1";
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),65000);
+ async function askModel(model){
+  const response=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({model,messages,temperature:0.5,max_tokens:900,stream:false}),signal:controller.signal,cache:"no-store"});
+  let data={};try{data=await response.json();}catch(e){}
+  if(!response.ok){const detail=data?.error?.message||data?.message||data?.error||("HTTP "+response.status);throw new Error(String(detail));}
+  const answer=data?.choices?.[0]?.message?.content;
+  if(typeof answer!=="string"||!answer.trim())throw new Error("AI bo‘sh javob qaytardi.");
+  return answer.trim();
+ }
  try{
-  const response=await fetch("https://ai-gateway.kilo.ai/api/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"kilo-auto/free",messages,temperature:0.5,max_tokens:900}),signal:controller.signal});
-  if(!response.ok){let detail="";try{const err=await response.json();detail=err?.error?.message||err?.message||"";}catch(e){}if(response.status===429)throw new Error("Bepul AI limiti vaqtincha tugadi. Birozdan keyin urinib ko‘ring.");throw new Error("AI xizmati HTTP "+response.status+(detail?": "+detail:""));}
-  const data=await response.json(),answer=data?.choices?.[0]?.message?.content?.trim();
-  if(!answer)throw new Error("AI bo‘sh javob qaytardi.");
-  chatHistory.push({role:"user",content:q},{role:"assistant",content:answer});box.textContent=answer;input.value="";
- }catch(err){box.textContent=err.name==="AbortError"?"AI javobi 55 soniyada kelmadi. Keyinroq qayta urinib ko‘ring.":"Chat vaqtincha ishlamadi: "+(err.message||"Internet yoki AI xizmati xatosi")+". Bepul xizmatlarda vaqtinchalik cheklovlar bo‘lishi mumkin.";}
- finally{clearTimeout(timer);send.disabled=false;send.textContent=old;}
+  let answer="";
+  try{answer=await askModel("kilo-auto/free");}
+  catch(firstError){
+   if(controller.signal.aborted)throw firstError;
+   box.textContent="Bepul AI modeli yangilanmoqda, boshqa bepul model tekshirilmoqda…";
+   let catalog=[];
+   try{
+    const catalogResponse=await fetch(base+"/models",{headers:{"Accept":"application/json"},signal:controller.signal,cache:"no-store"});
+    if(catalogResponse.ok){const catalogData=await catalogResponse.json();catalog=Array.isArray(catalogData?.data)?catalogData.data:[];}
+   }catch(e){}
+   const freeModels=catalog.filter(m=>typeof m?.id==="string"&&m.id.includes(":free")).map(m=>m.id).filter((id,index,arr)=>arr.indexOf(id)===index).slice(0,4);
+   let lastError=firstError;
+   for(const model of freeModels){
+    try{answer=await askModel(model);lastError=null;break;}
+    catch(err){lastError=err;if(controller.signal.aborted)throw err;}
+   }
+   if(!answer)throw new Error(lastError?.message||firstError.message||"Hozircha bepul model mavjud emas.");
+  }
+  chatHistory.push({role:"user",content:q},{role:"assistant",content:answer});
+  box.textContent=answer;input.value="";
+ }catch(err){
+  const message=err.name==="AbortError"?"AI javobi 65 soniyada kelmadi. Keyinroq qayta urinib ko‘ring.":(err.message||"Noma’lum xatolik");
+  box.textContent="Chat hozir javob bera olmadi: "+message+". Bepul AI xizmati vaqtincha band yoki cheklangan bo‘lishi mumkin.";
+ }finally{clearTimeout(timer);send.disabled=false;send.textContent=old;}
 }
 function setTTSLanguage(lang,button){const field=document.getElementById("ttsLang");if(field)field.value=lang;document.querySelectorAll(".language-option").forEach(el=>el.classList.toggle("active",el===button));refreshTTSVoices();}
 function syncTTSChoiceCards(selector,value){document.querySelectorAll(selector+" .tts-choice").forEach(button=>{const active=button.dataset.value===String(value);button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});}
