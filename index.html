@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="uz" translate="no" class="notranslate"><head>
-<meta name="uzpic-build" content="2026-12-15-image-422-payload-fix">
+<meta name="uzpic-build" content="2026-12-15-free-horde-kilo-fallback-v1">
 <meta name="google" content="notranslate">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -208,12 +208,11 @@ async function chat(){
  const input=document.getElementById("question"),q=input.value.trim(),box=document.getElementById("chatResult"),send=document.getElementById("sendBtn");
  if(!q){box.textContent="Avval savolingizni yozing.";return;}
  if(!navigator.onLine){box.textContent="Internet aloqasi yo‘q. Ulanishni tekshirib qayta urinib ko‘ring.";return;}
- send.disabled=true;const old=send.textContent;send.textContent="Javob tayyorlanmoqda…";box.textContent="UZPIC AI javob tayyorlamoqda…";
+ send.disabled=true;const old=send.textContent;send.textContent="Javob tayyorlanmoqda…";box.textContent="Bepul AI modellari tekshirilmoqda…";
  const messages=[{role:"system",content:"You are UZPIC AI, a helpful, honest assistant. Answer in the same language as the user. Be accurate and clear. If uncertain, say so. Do not invent facts. Keep answers age-appropriate."},...chatHistory.slice(-8),{role:"user",content:q}];
- const base="https://ai-gateway.kilo.ai/api/v1";
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),65000);
- async function askModel(model){
-  const response=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({model,messages,temperature:0.5,max_tokens:900,stream:false}),signal:controller.signal,cache:"no-store"});
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
+ async function completion(base,model,headers={}){
+  const response=await fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json",...headers},body:JSON.stringify({model,messages,temperature:0.5,max_tokens:900,stream:false}),signal:controller.signal,cache:"no-store"});
   let data={};try{data=await response.json();}catch(e){}
   if(!response.ok){const detail=data?.error?.message||data?.message||data?.error||("HTTP "+response.status);throw new Error(String(detail));}
   const answer=data?.choices?.[0]?.message?.content;
@@ -221,29 +220,41 @@ async function chat(){
   return answer.trim();
  }
  try{
-  let answer="";
-  try{answer=await askModel("kilo-auto/free");}
-  catch(firstError){
-   if(controller.signal.aborted)throw firstError;
-   box.textContent="Bepul AI modeli yangilanmoqda, boshqa bepul model tekshirilmoqda…";
-   let catalog=[];
+  let answer="",errors=[];
+  const base="https://ai-gateway.kilo.ai/api/v1";
+  try{answer=await completion(base,"kilo-auto/free");}catch(e){errors.push(e.message);}
+  if(!answer&&!controller.signal.aborted){
+   box.textContent="Birinchi bepul model band. Ishlayotgan model qidirilmoqda…";
    try{
-    const catalogResponse=await fetch(base+"/models",{headers:{"Accept":"application/json"},signal:controller.signal,cache:"no-store"});
-    if(catalogResponse.ok){const catalogData=await catalogResponse.json();catalog=Array.isArray(catalogData?.data)?catalogData.data:[];}
-   }catch(e){}
-   const freeModels=catalog.filter(m=>typeof m?.id==="string"&&m.id.includes(":free")).map(m=>m.id).filter((id,index,arr)=>arr.indexOf(id)===index).slice(0,4);
-   let lastError=firstError;
-   for(const model of freeModels){
-    try{answer=await askModel(model);lastError=null;break;}
-    catch(err){lastError=err;if(controller.signal.aborted)throw err;}
-   }
-   if(!answer)throw new Error(lastError?.message||firstError.message||"Hozircha bepul model mavjud emas.");
+    const res=await fetch(base+"/models",{headers:{"Accept":"application/json"},signal:controller.signal,cache:"no-store"});
+    if(res.ok){
+     const catalog=await res.json();
+     const list=Array.isArray(catalog?.data)?catalog.data:Array.isArray(catalog?.models)?catalog.models:[];
+     const ids=list.map(m=>typeof m==="string"?m:m?.id).filter(id=>typeof id==="string"&&id.endsWith(":free")&&!/z-ai\/glm-5:free/i.test(id));
+     for(const model of [...new Set(ids)].slice(0,6)){
+      try{answer=await completion(base,model);break;}catch(e){errors.push(model+": "+e.message);}
+     }
+    }
+   }catch(e){errors.push(e.message);}
   }
+  if(!answer&&!controller.signal.aborted){
+   box.textContent="Zaxira bepul hamjamiyat modeli tekshirilmoqda…";
+   try{
+    const res=await fetch("https://oai.aihorde.net/v1/models",{headers:{"Accept":"application/json"},signal:controller.signal,cache:"no-store"});
+    if(res.ok){
+     const catalog=await res.json();
+     const models=Array.isArray(catalog?.data)?catalog.data:[];
+     const model=models.find(m=>typeof m?.id==="string")?.id;
+     if(model)answer=await completion("https://oai.aihorde.net/v1",model,{"Authorization":"Bearer 0000000000"});
+    }
+   }catch(e){errors.push(e.message);}
+  }
+  if(!answer)throw new Error(errors.filter(Boolean).slice(0,2).join(" | ")||"Hozir bepul model javob bera olmadi.");
   chatHistory.push({role:"user",content:q},{role:"assistant",content:answer});
   box.textContent=answer;input.value="";
  }catch(err){
-  const message=err.name==="AbortError"?"AI javobi 65 soniyada kelmadi. Keyinroq qayta urinib ko‘ring.":(err.message||"Noma’lum xatolik");
-  box.textContent="Chat hozir javob bera olmadi: "+message+". Bepul AI xizmati vaqtincha band yoki cheklangan bo‘lishi mumkin.";
+  const message=err.name==="AbortError"?"AI javobi 90 soniyada kelmadi. Bepul xizmat navbati band bo‘lishi mumkin.":(err.message||"Noma’lum xatolik");
+  box.textContent="Chat hozir javob bera olmadi: "+message+". Birozdan keyin qayta urinib ko‘ring.";
  }finally{clearTimeout(timer);send.disabled=false;send.textContent=old;}
 }
 function setTTSLanguage(lang,button){
@@ -417,26 +428,56 @@ async function generate(){
  const p=document.getElementById("prompt").value.trim(),box=document.getElementById("imageResult");
  if(!p){box.textContent="Avval prompt yozing.";return;}
  const ratio=document.getElementById("ratio").value,style=document.getElementById("style").value;
- const dims={"1:1":[1024,1024],"16:9":[1024,576],"9:16":[576,1024]}[ratio]||[1024,1024];
+ const dims={"1:1":[512,512],"16:9":[768,448],"9:16":[448,768]}[ratio]||[512,512];
  const styleText={"Realistik":"photorealistic, realistic materials and natural lighting","Anime":"anime illustration","3D":"high quality 3D render","Roblox":"Roblox-style blocky 3D game art","2D":"2D digital illustration","Stickman":"simple stickman cartoon"}[style]||"digital artwork";
- const fullPrompt="Create one image that follows this exact user prompt. Do not change the named subject or substitute unrelated objects or people. User prompt: "+p+". Visual style: "+styleText+". Respect the described subject, gender, number of people or objects, location, action, clothing, colors and composition. No text, no logo, no signature, no watermark.";
- box.replaceChildren();const status=document.createElement("p");status.textContent="Rasm yaratilmoqda… Bepul model navbatiga qarab 5–60 soniya ketishi mumkin.";box.appendChild(status);
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
+ const fullPrompt=buildImagePrompt(p,style)+" Style details: "+styleText+".";
+ box.replaceChildren();const status=document.createElement("p");status.textContent="Bepul AI Horde navbatiga yuborilmoqda… Rasm tayyor bo‘lishi ko‘ngilli serverlar bandligiga qarab bir necha daqiqa olishi mumkin.";box.appendChild(status);
+ const button=document.querySelector("#imagePanel button[onclick*='generate']");
+ if(button){button.disabled=true;button.dataset.oldText=button.textContent;button.textContent="Yaratilmoqda…";}
+ const headers={"Content-Type":"application/json","Accept":"application/json","apikey":"0000000000","Client-Agent":"UZPIC-AI:1.0:public-web"};
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),300000);
+ async function api(path,options={}){
+  const response=await fetch("https://aihorde.net/api/v2"+path,{...options,headers:{...headers,...(options.headers||{})},signal:controller.signal,cache:"no-store"});
+  let data={};try{data=await response.json();}catch(e){}
+  if(!response.ok){const msg=data?.message||data?.errors?.map?.(x=>x.message).join("; ")||data?.error||("HTTP "+response.status);throw new Error(String(msg));}
+  return data;
+ }
  try{
-  const response=await fetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/images/generations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"stabilityai/stable-diffusion-xl-base-1.0",prompt:fullPrompt}),signal:controller.signal});
-  if(!response.ok){let detail="";try{const err=await response.json();detail=err?.error?.message||err?.message||JSON.stringify(err).slice(0,220);}catch(e){}if(response.status===429)throw new Error("Bepul limit: bir daqiqada ko‘pi bilan 2 so‘rov. Biroz kuting.");throw new Error("Rasm xizmati HTTP "+response.status+(detail?": "+detail:""));}
-  const data=await response.json(),item=data?.data?.[0]||data?.images?.[0];
-  const src=item?.b64_json?"data:image/png;base64,"+item.b64_json:(item?.url||item?.image_url||"");
-  if(!src)throw new Error("Rasm xizmati rasm ma’lumotini qaytarmadi.");
-  const img=document.createElement("img");img.className="generated-image";img.alt="UZPIC AI yaratgan rasm";img.src=src;
-  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Yaratilgan rasmni ochib bo‘lmadi."));});
+  const submitted=await api("/generate/async",{method:"POST",body:JSON.stringify({
+   prompt:fullPrompt+"###blurry, low quality, unrelated subject, text, logo, signature, watermark",
+   params:{width:dims[0],height:dims[1],steps:25,cfg_scale:7.5,sampler_name:"k_euler_a",n:1},
+   nsfw:false,censor_nsfw:true,models:[],r2:true
+  })});
+  if(!submitted?.id)throw new Error(submitted?.message||"AI Horde so‘rov ID qaytarmadi.");
+  const requestId=encodeURIComponent(submitted.id);
+  let result=null;
+  for(let attempt=0;attempt<95;attempt++){
+   await new Promise(resolve=>setTimeout(resolve,3000));
+   const check=await api("/generate/check/"+requestId,{method:"GET"});
+   if(check.faulted)throw new Error("Bepul rasm serveri so‘rovni bajara olmadi.");
+   if(check.done){
+    const final=await api("/generate/status/"+requestId,{method:"GET"});
+    result=final?.generations?.find(g=>g?.img)?.img||null;
+    if(!result)throw new Error("So‘rov tugadi, lekin rasm qaytmadi. Boshqa prompt bilan urinib ko‘ring.");
+    break;
+   }
+   const waiting=Number(check.waiting||0),processing=Number(check.processing||0);
+   status.textContent="Rasm yaratilmoqda… Navbat: "+waiting+" · Jarayonda: "+processing+".";
+  }
+  if(!result)throw new Error("Navbat juda band. Keyinroq qayta urinib ko‘ring.");
+  const img=document.createElement("img");img.className="generated-image";img.alt="UZPIC AI yaratgan rasm";img.src=result;
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Rasmni yuklab ochib bo‘lmadi."));});
   box.replaceChildren(img);
-  const note=document.createElement("p");note.className="muted";note.textContent="Rasm bepul model orqali yaratildi. Natijaning promptga mosligi model imkoniyatlariga bog‘liq; mukammal aniqlik kafolatlanmaydi.";box.appendChild(note);
+  const note=document.createElement("p");note.className="muted";note.textContent="Bepul, hamjamiyat GPU serverlari orqali yaratildi. Kutish vaqti hamda natija sifati mavjud serverlarga bog‘liq. Suv belgisi qo‘shilmaydi.";box.appendChild(note);
   const tools=document.createElement("div");tools.className="tools";tools.style.marginTop="12px";
-  const dl=document.createElement("a");dl.className="btn primary";dl.textContent="⬇ Rasmni yuklab olish";dl.href=src;dl.download="uzpic-ai-image.png";tools.appendChild(dl);
-  const open=document.createElement("a");open.className="btn";open.textContent="Rasmni ochish";open.href=src;open.target="_blank";open.rel="noopener";tools.appendChild(open);box.appendChild(tools);
- }catch(err){box.textContent=err.name==="AbortError"?"Rasm 60 soniyada tayyor bo‘lmadi. Bepul xizmat band bo‘lishi mumkin.":"Rasm yaratilmadi: "+(err.message||"Tarmoq xatosi")+". Bepul model vaqtincha ishlamasligi yoki hududda cheklangan bo‘lishi mumkin.";}
- finally{clearTimeout(timer);}
+  const dl=document.createElement("a");dl.className="btn primary";dl.textContent="⬇ Rasmni yuklab olish";dl.href=result;dl.download="uzpic-ai-image.png";dl.target="_blank";dl.rel="noopener";tools.appendChild(dl);
+  const open=document.createElement("a");open.className="btn";open.textContent="Rasmni ochish";open.href=result;open.target="_blank";open.rel="noopener";tools.appendChild(open);box.appendChild(tools);
+ }catch(err){
+  box.textContent=err.name==="AbortError"?"Rasm yaratish uchun ajratilgan 5 daqiqa tugadi. Bepul server navbati juda band.":"Rasm yaratilmadi: "+(err.message||"Tarmoq xatosi")+". Bepul serverlar vaqtincha band bo‘lishi mumkin.";
+ }finally{
+  clearTimeout(timer);
+  if(button){button.disabled=false;button.textContent=button.dataset.oldText||"Yaratish ✦";}
+ }
 }
 </script>
 <script>
