@@ -1,5 +1,17 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b18"><title>UZPIC AI — Creative AI Studio</title>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b18">
+<meta name="description" content="UZPIC AI — bepul AI yordamchi va prompt orqali rasm yaratish studiyasi. Roblox, 2D, Stickman, Anime va 3D uslublarini sinab ko‘ring.">
+<meta name="keywords" content="UZPIC AI, AI rasm yaratish, bepul AI, prompt to image, Roblox art, Stickman, 2D art, AI assistant">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://hammatinchmi-code.github.io/uzpic-ai/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="UZPIC AI — AI Creative Studio">
+<meta property="og:description" content="Savollarga javob, ijodiy g‘oyalar va prompt orqali AI tasvirlar.">
+<meta property="og:url" content="https://hammatinchmi-code.github.io/uzpic-ai/">
+<meta property="og:site_name" content="UZPIC AI">
+<meta name="twitter:card" content="summary">
+<title>UZPIC AI — Bepul AI rasm yaratish va AI yordamchi</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"UZPIC AI","url":"https://hammatinchmi-code.github.io/uzpic-ai/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","description":"AI yordamchi va prompt orqali rasm yaratish uchun ko‘p tilli ijodiy platforma."}</script>
 <style>
 :root{color-scheme:dark;--bg:#090b18;--panel:#12172d;--line:#293154;--muted:#aab1ce;--violet:#8b65ff;--blue:#39c4ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -5%,#30205e 0,transparent 40%),var(--bg);color:#f8f8ff;font:15px/1.55 Inter,system-ui,Arial}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}header{position:sticky;top:0;background:#090b18eF;backdrop-filter:blur(14px);border-bottom:1px solid #ffffff18;z-index:3}.nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-size:21px;font-weight:900;letter-spacing:.5px;display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--violet),var(--blue));display:grid;place-items:center;box-shadow:0 7px 25px #7555ff66}.links{display:flex;gap:22px;color:var(--muted)}.btn{border:1px solid var(--line);border-radius:12px;padding:10px 15px;background:#171c35;color:white;cursor:pointer}.primary{border:0;background:linear-gradient(110deg,#8058ff,#238eea);font-weight:750}.hero{text-align:center;padding:85px 0 65px}.pill{display:inline-block;border:1px solid #8b65ff66;background:#8b65ff18;color:#d5caff;padding:7px 14px;border-radius:30px}.hero h1{font-size:clamp(38px,6vw,66px);line-height:1.08;letter-spacing:-2px;margin:22px auto 15px;max-width:850px}.grad{background:linear-gradient(90deg,#b7a4ff,#52d0ff);background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:17px;max-width:650px;margin:auto}.actions{display:flex;justify-content:center;gap:12px;margin-top:27px;flex-wrap:wrap}.section{padding:35px 0 65px}.heading{text-align:center;margin-bottom:26px}.heading h2{font-size:30px;margin:0 0 7px}.heading p,.muted{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card,.panel{background:linear-gradient(145deg,#171d38,#101428);border:1px solid var(--line);border-radius:18px;padding:22px}.card h3{margin:8px 0}.card p{color:var(--muted);margin:0}.ico{font-size:25px}.studio{display:grid;grid-template-columns:190px 1fr;gap:16px}.side button{display:block;width:100%;text-align:left;margin:4px 0;background:none;border:0;color:var(--muted);padding:12px;border-radius:10px;cursor:pointer}.side button.active,.side button:hover{background:#8b65ff25;color:white}.field{width:100%;border:1px solid var(--line);background:#090e20;color:white;border-radius:12px;padding:13px;margin:7px 0;outline:none}.field:focus{border-color:var(--violet)}textarea{min-height:115px;resize:vertical}.tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.generated-image{display:block;width:100%;height:auto;max-height:760px;object-fit:contain;border-radius:12px}.result{border:1px dashed #465078;border-radius:12px;padding:17px;margin-top:15px;color:var(--muted);min-height:75px;overflow-wrap:anywhere}.hidden{display:none!important}.auth{max-width:430px;margin:20px auto}.auth .btn{width:100%;margin-top:8px}footer{border-top:1px solid #ffffff18;color:var(--muted);padding:25px 0;font-size:13px}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}@media(max-width:700px){.links{display:none}.cards{grid-template-columns:1fr}.studio{grid-template-columns:1fr}.side{display:flex;overflow:auto}.side button{white-space:nowrap;width:auto}.hero{padding:60px 0 40px}}
 </style></head><body>
@@ -29,8 +41,21 @@ async function generate(){
  box.replaceChildren();
  const status=document.createElement("p");status.textContent="Rasm yaratilmoqda… Bu biroz vaqt olishi mumkin.";box.appendChild(status);
  const img=document.createElement("img");img.alt="UZPIC AI yaratgan rasm";img.className="generated-image";
+ let settled=false;
+ const startedAt=Date.now();
+ const failTimer=setTimeout(()=>{
+   if(settled)return;
+   settled=true;
+   img.src="";
+   box.textContent="Rasm 1 daqiqada tayyor bo‘lmadi. Bepul generator band bo‘lishi mumkin. Qayta urinib ko‘ring.";
+ },60000);
  img.onload=()=>{
-   box.replaceChildren(img);
+   if(settled)return;
+   const wait=Math.max(0,5000-(Date.now()-startedAt));
+   setTimeout(()=>{
+     if(settled)return;
+     settled=true;clearTimeout(failTimer);
+     box.replaceChildren(img);
    const tools=document.createElement("div");tools.className="tools";tools.style.marginTop="12px";
    const dl=document.createElement("button");dl.className="btn primary";dl.type="button";dl.textContent="⬇ Rasmni yuklab olish";
    dl.onclick=async()=>{
@@ -51,8 +76,13 @@ async function generate(){
    tools.appendChild(dl);
    const openLink=document.createElement("a");openLink.href=url;openLink.target="_blank";openLink.rel="noopener";openLink.className="btn";openLink.textContent="Rasmni ochish / saqlash";tools.appendChild(openLink);
    box.appendChild(tools);
+   },wait);
  }; 
- img.onerror=()=>{box.textContent="Rasm xizmati hozir javob bermadi yoki bepul limit tugadi. Birozdan keyin qayta urinib ko‘ring.";};
+ img.onerror=()=>{
+   if(settled)return;
+   settled=true;clearTimeout(failTimer);
+   box.textContent="Rasm xizmati hozir javob bermadi yoki bepul limit tugadi. Birozdan keyin qayta urinib ko‘ring.";
+ };
  img.src=url;
 }
 </script></body></html>
