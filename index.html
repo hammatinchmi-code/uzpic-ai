@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="uz" translate="no" class="notranslate"><head>
-<meta name="uzpic-build" content="2026-12-15-header-language-fix">
+<meta name="uzpic-build" content="2026-12-15-image-422-payload-fix">
 <meta name="google" content="notranslate">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -423,7 +423,7 @@ async function generate(){
  box.replaceChildren();const status=document.createElement("p");status.textContent="Rasm yaratilmoqda… Bepul model navbatiga qarab 5–60 soniya ketishi mumkin.";box.appendChild(status);
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
  try{
-  const response=await fetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/images/generations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"stabilityai/stable-diffusion-xl-base-1.0",prompt:fullPrompt,n:1,size:dims[0]+"x"+dims[1],response_format:"b64_json"}),signal:controller.signal});
+  const response=await fetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/images/generations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"stabilityai/stable-diffusion-xl-base-1.0",prompt:fullPrompt}),signal:controller.signal});
   if(!response.ok){let detail="";try{const err=await response.json();detail=err?.error?.message||err?.message||JSON.stringify(err).slice(0,220);}catch(e){}if(response.status===429)throw new Error("Bepul limit: bir daqiqada ko‘pi bilan 2 so‘rov. Biroz kuting.");throw new Error("Rasm xizmati HTTP "+response.status+(detail?": "+detail:""));}
   const data=await response.json(),item=data?.data?.[0]||data?.images?.[0];
   const src=item?.b64_json?"data:image/png;base64,"+item.b64_json:(item?.url||item?.image_url||"");
