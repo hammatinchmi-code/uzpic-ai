@@ -72,10 +72,12 @@ const translations={uz:{features:"Imkoniyatlar",studio:"Studio",about:"Haqida",l
 function setLang(l){document.documentElement.lang=l;document.querySelectorAll("[data-key]").forEach(e=>{let v=translations[l][e.dataset.key];if(v)e.innerHTML=v})}
 function toggleLangMenu(){const menu=document.getElementById("langMenu"),trigger=document.getElementById("langTrigger");const opening=menu.classList.contains("hidden");menu.classList.toggle("hidden",!opening);trigger.setAttribute("aria-expanded",String(opening));}
 function closeLangMenu(){const menu=document.getElementById("langMenu"),trigger=document.getElementById("langTrigger");if(menu&&!menu.classList.contains("hidden"))menu.classList.add("hidden");if(trigger)trigger.setAttribute("aria-expanded","false");}
-function chooseSiteLanguage(l){const field=document.getElementById("lang");if(field)field.value=l;const current=document.getElementById("langCurrent");if(current)current.textContent=l.toUpperCase();document.querySelectorAll(".lang-option").forEach(option=>{const active=option.dataset.lang===l;option.classList.toggle("active",active);option.setAttribute("aria-checked",String(active));});setLang(l);closeLangMenu();}
+const SITE_LANGUAGE_KEY="uzpic_site_language";
+function chooseSiteLanguage(l){if(!translations[l])l="uz";const field=document.getElementById("lang");if(field)field.value=l;const current=document.getElementById("langCurrent");if(current)current.textContent=l.toUpperCase();document.querySelectorAll(".lang-option").forEach(option=>{const active=option.dataset.lang===l;option.classList.toggle("active",active);option.setAttribute("aria-checked",String(active));});setLang(l);try{localStorage.setItem(SITE_LANGUAGE_KEY,l);}catch(e){}closeLangMenu();}
 document.addEventListener("click",e=>{const picker=document.getElementById("langPicker");if(picker&&!picker.contains(e.target))closeLangMenu();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLangMenu();});
 document.getElementById("lang").onchange=e=>chooseSiteLanguage(e.target.value);
+(function restoreSiteLanguage(){let saved="uz";try{const stored=localStorage.getItem(SITE_LANGUAGE_KEY);if(stored&&translations[stored])saved=stored;}catch(e){}chooseSiteLanguage(saved);})();
 function tab(t){["chat","image","tts"].forEach(name=>{document.getElementById(name+"Panel").classList.toggle("hidden",t!==name);document.getElementById(name+"Btn").classList.toggle("active",t===name);});if(t!=="tts")stopSpeech();}
 function showAuth(){let a=document.getElementById("auth");a.classList.remove("hidden");a.scrollIntoView({behavior:"smooth",block:"center"})}
 let chatHistory=[];
