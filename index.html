@@ -312,4 +312,39 @@ function generate(){
  }catch(err){box.textContent=err.name==="AbortError"?"Rasm 60 soniyada tayyor bo‘lmadi. Bepul xizmat band bo‘lishi mumkin.":"Rasm yaratilmadi: "+(err.message||"Tarmoq xatosi")+". Bepul model vaqtincha ishlamasligi yoki hududda cheklangan bo‘lishi mumkin.";}
  finally{clearTimeout(timer);}
 }
+</script>
+<script>
+/* Independent studio navigation fallback: keeps tabs working even if another feature script fails. */
+(function(){
+ function activateStudioTab(name){
+  if(!["chat","image","tts"].includes(name))return;
+  ["chat","image","tts"].forEach(function(key){
+   var panel=document.getElementById(key+"Panel");
+   var button=document.getElementById(key+"Btn");
+   if(panel)panel.classList.toggle("hidden",key!==name);
+   if(button){
+    button.classList.toggle("active",key===name);
+    button.setAttribute("aria-pressed",String(key===name));
+   }
+  });
+  if(name!=="tts"&&typeof window.stopSpeech==="function"){
+   try{window.stopSpeech();}catch(e){}
+  }
+ }
+ document.addEventListener("DOMContentLoaded",function(){
+  ["chat","image","tts"].forEach(function(name){
+   var button=document.getElementById(name+"Btn");
+   if(!button)return;
+   button.type="button";
+   button.addEventListener("click",function(event){
+    event.preventDefault();
+    activateStudioTab(name);
+   });
+  });
+  activateStudioTab("chat");
+ });
+ window.addEventListener("error",function(event){
+  if(event&&event.message)console.error("UZPIC AI script:",event.message);
+ });
+})();
 </script></body></html>
