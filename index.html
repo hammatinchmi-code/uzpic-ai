@@ -48,7 +48,9 @@ async function generate(){
        window.open(url,"_blank","noopener");
      }
    };
-   tools.appendChild(dl);box.appendChild(tools);
+   tools.appendChild(dl);
+   const openLink=document.createElement("a");openLink.href=url;openLink.target="_blank";openLink.rel="noopener";openLink.className="btn";openLink.textContent="Rasmni ochish / saqlash";tools.appendChild(openLink);
+   box.appendChild(tools);
  }; 
  img.onerror=()=>{box.textContent="Rasm xizmati hozir javob bermadi yoki bepul limit tugadi. Birozdan keyin qayta urinib ko‘ring.";};
  img.src=url;
