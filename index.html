@@ -540,11 +540,12 @@ async function generate(){
    })
   });
   const accepted=await submit.json().catch(()=>({}));
-  if(!submit.ok){
-   if(submit.status===429||accepted.message==="TooManyPrompts") throw new Error("Bepul AI navbati hozir band. Bir necha daqiqadan keyin qayta urinib ko‘ring.");
-   throw new Error(accepted.message||("AI xizmati HTTP "+submit.status));
+  const providerMessage=String(accepted.message||accepted.error||"");
+  const quotaError=submit.status===429||submit.status===503||/too.?many|anonymous requests|rate.?limit|quota|temporarily unavailable/i.test(providerMessage);
+  if(!submit.ok||!accepted.id){
+   if(quotaError) throw new Error("AI_QUOTA_LIMIT");
+   throw new Error(providerMessage||("AI xizmati HTTP "+submit.status));
   }
-  if(!accepted.id) throw new Error(accepted.message||"AI so‘rovi qabul qilinmadi.");
   progress.textContent="Navbatga qo‘yildi. Rasm tayyorlanishi kutilmoqda…";
   let check={},attempt=0;
   while(attempt<150){
@@ -580,7 +581,9 @@ async function generate(){
  }catch(error){
   box.replaceChildren();
   const message=document.createElement("p");message.className="muted";
-  message.textContent=error&&error.message?error.message:"Rasm yaratishda xatolik yuz berdi. Qayta urinib ko‘ring.";
+  const lang=document.getElementById("lang")?.value||"uz";
+  const raw=error&&error.message?error.message:"Rasm yaratishda xatolik yuz berdi. Qayta urinib ko‘ring.";
+  message.textContent=raw==="AI_QUOTA_LIMIT"?(lang==="ru"?"Общий бесплатный лимит AI-сервиса исчерпан. Попробуйте позже или используйте собственный API-ключ.":lang==="en"?"The shared free AI service quota has been reached. Try again later or use your own API key.":"Bepul AI xizmatining umumiy limiti tugagan. Keyinroq urinib ko‘ring yoki shaxsiy API kalitidan foydalaning."):raw;
   box.appendChild(message);
  }finally{
   if(button){button.disabled=false;button.textContent=button.dataset.oldText||"Rasm yaratish ✦";}
