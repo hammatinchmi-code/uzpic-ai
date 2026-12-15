@@ -29,6 +29,20 @@ function setLang(l){document.documentElement.lang=l;document.querySelectorAll("[
 function tab(t){document.getElementById("chatPanel").classList.toggle("hidden",t!=="chat");document.getElementById("imagePanel").classList.toggle("hidden",t!=="image");document.getElementById("chatBtn").classList.toggle("active",t==="chat");document.getElementById("imageBtn").classList.toggle("active",t==="image")}
 function showAuth(){let a=document.getElementById("auth");a.classList.remove("hidden");a.scrollIntoView({behavior:"smooth",block:"center"})}
 function chat(){let q=document.getElementById("question").value.trim();document.getElementById("chatResult").textContent=q?"Demo: AI server ulanmagani uchun hozir javob bera olmaydi. Savolingiz: "+q:"Avval savolingizni yozing."}
+function buildImagePrompt(raw, style){
+ const input=raw.trim();
+ const normalized=input.toLocaleLowerCase("uz");
+ const known={
+  "toshkent":"A highly detailed wide cinematic aerial view of Tashkent, Uzbekistan, clearly showing the Tashkent TV Tower, modern city skyline, broad tree-lined streets, recognizable Central Asian urban architecture, warm daylight. The image must depict the city itself, not a person or portrait.",
+  "ташкент":"A highly detailed wide cinematic aerial view of Tashkent, Uzbekistan, clearly showing the Tashkent TV Tower, modern city skyline, broad tree-lined streets, recognizable Central Asian urban architecture, warm daylight. The image must depict the city itself, not a person or portrait.",
+  "samarqand":"A cinematic view of Samarkand, Uzbekistan, featuring the iconic Registan square and its blue-tiled Islamic architecture under a vivid sky. The city and architecture are the main subject, not people.",
+  "samarqand":"A cinematic view of Samarkand, Uzbekistan, featuring the iconic Registan square and its blue-tiled Islamic architecture under a vivid sky. The city and architecture are the main subject, not people.",
+  "buxoro":"A cinematic view of historic Bukhara, Uzbekistan, with the Poi-Kalyan complex, ancient brick architecture and blue sky. The city and architecture are the main subject, not people."
+ };
+ const subject=known[normalized]||input;
+ const styleText={"Realistik":"photorealistic, realistic materials and natural lighting","Anime":"anime illustration","3D":"high quality 3D rendered artwork","Roblox":"Roblox-inspired blocky 3D game world and characters","2D":"clean 2D digital illustration","Stickman":"simple expressive stickman cartoon illustration"}[style]||"high quality digital artwork";
+ return "Create an image whose main subject is exactly: "+subject+". Follow the subject literally. Do not substitute a human face, woman, man, or portrait unless a person is explicitly requested. Do not invent an unrelated subject. Composition: "+styleText+". Clear subject, detailed environment, sharp focus, coherent scene, no captions, no added text.";
+}
 async function generate(){
  const p=document.getElementById("prompt").value.trim();
  const box=document.getElementById("imageResult");
@@ -36,11 +50,10 @@ async function generate(){
  const ratio=document.getElementById("ratio").value;
  const style=document.getElementById("style").value;
  const dims={"1:1":[1024,1024],"16:9":[1792,1024],"9:16":[1024,1792]}[ratio]||[1024,1024];
- const styleText={"Realistik":"photorealistic image","Anime":"anime illustration","3D":"3D rendered artwork","Roblox":"Roblox-inspired blocky 3D game art","2D":"2D digital illustration","Stickman":"simple stickman cartoon illustration"}[style]||style;
- const fullPrompt=p+", "+styleText+", vertical composition if portrait, no text, high quality";
- const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+"?model=flux&width="+dims[0]+"&height="+dims[1]+"&enhance=true&nologo=true&seed="+Math.floor(Math.random()*1000000);
+ const fullPrompt=buildImagePrompt(p,style);
+ const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+"?model=flux&width="+dims[0]+"&height="+dims[1]+"&enhance=false&safe=true&seed="+Math.floor(Math.random()*1000000);
  box.replaceChildren();
- const status=document.createElement("p");status.textContent="Rasm yaratilmoqda… Bu biroz vaqt olishi mumkin.";box.appendChild(status);
+ const status=document.createElement("p");status.textContent="Rasm yaratilmoqda… Odatda bir necha soniyadan 1 daqiqagacha vaqt olishi mumkin.";box.appendChild(status);
  const img=document.createElement("img");img.alt="UZPIC AI yaratgan rasm";img.className="generated-image";
  let settled=false;
  const startedAt=Date.now();
@@ -57,28 +70,29 @@ async function generate(){
      if(settled)return;
      settled=true;clearTimeout(failTimer);
      box.replaceChildren(img);
-   const tools=document.createElement("div");tools.className="tools";tools.style.marginTop="12px";
-   const dl=document.createElement("button");dl.className="btn primary";dl.type="button";dl.textContent="⬇ Rasmni yuklab olish";
-   dl.onclick=async()=>{
-     dl.disabled=true;dl.textContent="Yuklanmoqda…";
-     try{
-       const response=await fetch(url);
-       if(!response.ok)throw new Error("Download failed");
-       const blob=await response.blob();
-       const objectUrl=URL.createObjectURL(blob);
-       const a=document.createElement("a");a.href=objectUrl;a.download="uzpic-ai-image.png";document.body.appendChild(a);a.click();a.remove();
-       setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);
-       dl.textContent="✓ Yuklab olindi";
-     }catch(e){
-       dl.disabled=false;dl.textContent="Rasmni ochish / saqlash";
-       window.open(url,"_blank","noopener");
-     }
-   };
-   tools.appendChild(dl);
-   const openLink=document.createElement("a");openLink.href=url;openLink.target="_blank";openLink.rel="noopener";openLink.className="btn";openLink.textContent="Rasmni ochish / saqlash";tools.appendChild(openLink);
-   box.appendChild(tools);
+     const note=document.createElement("p");note.className="muted";note.textContent="Eslatma: bepul rasm xizmati o‘z logotipini qo‘shishi mumkin; watermarksiz natija kafolatlanmaydi.";box.appendChild(note);
+     const tools=document.createElement("div");tools.className="tools";tools.style.marginTop="12px";
+     const dl=document.createElement("button");dl.className="btn primary";dl.type="button";dl.textContent="⬇ Rasmni yuklab olish";
+     dl.onclick=async()=>{
+       dl.disabled=true;dl.textContent="Yuklanmoqda…";
+       try{
+         const response=await fetch(url);
+         if(!response.ok)throw new Error("Download failed");
+         const blob=await response.blob();
+         const objectUrl=URL.createObjectURL(blob);
+         const a=document.createElement("a");a.href=objectUrl;a.download="uzpic-ai-image.png";document.body.appendChild(a);a.click();a.remove();
+         setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);
+         dl.textContent="✓ Yuklab olindi";
+       }catch(e){
+         dl.disabled=false;dl.textContent="Rasmni ochish / saqlash";
+         window.open(url,"_blank","noopener");
+       }
+     };
+     tools.appendChild(dl);
+     const openLink=document.createElement("a");openLink.href=url;openLink.target="_blank";openLink.rel="noopener";openLink.className="btn";openLink.textContent="Rasmni ochish / saqlash";tools.appendChild(openLink);
+     box.appendChild(tools);
    },wait);
- }; 
+ };
  img.onerror=()=>{
    if(settled)return;
    settled=true;clearTimeout(failTimer);
