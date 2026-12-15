@@ -1,20 +1,26 @@
 # UZPIC AI
 
-UZPIC AI — responsive, static front-end starter for a multilingual creative AI website.
+UZPIC AI — responsive, static front-end for a multilingual creative AI website.
 
 ## Included
 - Uzbek, English and Russian interface
-- Responsive landing page and studio layout
-- AI image generation integration using the legacy no-key Pollinations image endpoint
+- Responsive landing page and creative studio
+- AI chat connected to the third-party Pollinations legacy OpenAI-compatible endpoint
+- Browser Text-to-Speech for reading chat answers aloud (available voices depend on the device/browser)
+- Prompt-based image generation using the third-party Pollinations image endpoint
 - Image aspect ratios: 1:1, 16:9 and 9:16
 - Styles: Realistic, Anime, 3D, Roblox, 2D and Stickman
-- Demo AI chat and email sign-in UI placeholders
+- Prompt guidance for named historical people and several city prompts
+- Image preview and download/open controls
 - Telegram contact: https://t.me/rustam_bro
 
 ## Important limitations
-- Image generation uses a legacy third-party endpoint without an API key. It is experimental, may be rate-limited, may stop working, and is not guaranteed to remain free or available. If it fails, try again later.
-- The AI chat, real email authentication, saved user history and database are not connected.
-- Do not put private API keys in browser JavaScript. A production app needs a secure backend and a provider with clear pricing and limits.
+- The AI chat and image generator rely on external services. Their availability, speed, accuracy, free quotas, and watermark behavior are controlled by those providers and cannot be guaranteed.
+- The image service may rate-limit requests or fail temporarily. Image generation can interpret prompts incorrectly.
+- Browser Text-to-Speech depends on installed device voices. Uzbek voice availability varies by device.
+- Email sign-in, account creation, saved chat history across devices, and a user database are not connected. The sign-in form is only a placeholder.
+- This is a static GitHub Pages site. Do not put private API keys in browser JavaScript. A production account system or private API integration requires a secure backend.
 
-## GitHub Pages
-Repository Settings → Pages → Deploy from a branch → select `main` and `/(root)`.
+## Deployment
+GitHub Actions deployment for the latest update completed successfully. The public site is:
+https://hammatinchmi-code.github.io/uzpic-ai/
