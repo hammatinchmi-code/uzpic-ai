@@ -65,7 +65,7 @@ async function generate(){
  const dims={"1:1":[1024,1024],"16:9":[1792,1024],"9:16":[1024,1792]}[ratio]||[1024,1024];
  const fullPrompt=buildImagePrompt(p,style);
  const negative=buildNegativePrompt(p);
- const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+"?model=flux&width="+dims[0]+"&height="+dims[1]+"&enhance=true&safe=true&nologo=true&private=true&negative_prompt="+encodeURIComponent(negative)+"&seed="+Math.floor(Math.random()*1000000);
+ const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+"?model=flux&width="+dims[0]+"&height="+dims[1]+"&enhance=false&safe=true&nologo=true&private=true&negative_prompt="+encodeURIComponent(negative)+"&seed="+Math.floor(Math.random()*1000000);
  box.replaceChildren();
  const status=document.createElement("p");status.textContent="Rasm yaratilmoqda… Odatda bir necha soniyadan 1 daqiqagacha vaqt olishi mumkin.";box.appendChild(status);
  const img=document.createElement("img");img.alt="UZPIC AI yaratgan rasm";img.className="generated-image";
