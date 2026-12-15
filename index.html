@@ -334,14 +334,19 @@ async function chat(){
   const base="https://ai-gateway.kilo.ai/api/v1";
   try{answer=await completion(base,"kilo-auto/free");}catch(e){errors.push(e.message);}
   if(!answer&&!controller.signal.aborted){
-   box.textContent="Birinchi bepul model band. Ishlayotgan model qidirilmoqda…";
+   box.textContent="Asosiy bepul model band. Eng yaxshi mavjud zaxira modellar tekshirilmoqda…";
    try{
     const res=await fetch(base+"/models",{headers:{"Accept":"application/json"},signal:controller.signal,cache:"no-store"});
     if(res.ok){
      const catalog=await res.json();
      const list=Array.isArray(catalog?.data)?catalog.data:Array.isArray(catalog?.models)?catalog.models:[];
-     const ids=list.map(m=>typeof m==="string"?m:m?.id).filter(id=>typeof id==="string"&&id.endsWith(":free")&&!/z-ai\/glm-5:free/i.test(id));
-     for(const model of [...new Set(ids)].slice(0,6)){
+     const ids=[...new Set(list.map(m=>typeof m==="string"?m:m?.id).filter(id=>typeof id==="string"&&id.endsWith(":free")&&!/z-ai\/glm-5:free/i.test(id)))];
+     const priority=[/qwen/i,/deepseek/i,/gemma/i,/gpt-oss/i,/llama/i,/mistral/i,/phi/i];
+     const ranked=ids.sort((a,b)=>{
+      const score=id=>{const index=priority.findIndex(pattern=>pattern.test(id));return index<0?999:index;};
+      return score(a)-score(b);
+     });
+     for(const model of ranked.slice(0,10)){
       try{answer=await completion(base,model);break;}catch(e){errors.push(model+": "+e.message);}
      }
     }
