@@ -297,6 +297,19 @@ function closeAuth(){document.getElementById("authBackdrop")?.classList.add("hid
 function setAuthMode(register){document.getElementById("loginMode").classList.toggle("active",!register);document.getElementById("registerMode").classList.toggle("active",register);document.getElementById("authHeading").textContent=register?"Yangi hisob yaratish":"UZPIC AI hisobiga kirish";document.getElementById("authPassword").autocomplete=register?"new-password":"current-password";document.getElementById("authHint").textContent="Haqiqiy ro‘yxatdan o‘tish uchun autentifikatsiya serveri kerak."}
 function authUnavailable(){document.getElementById("authHint").textContent="Kirish tizimi hali serverga ulanmagan. Bu forma hozircha dizayn ko‘rinishida."}
 let chatHistory=[];
+function renderChatAnswer(element,raw){
+ const escapeHTML=value=>String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+ let value=String(raw||"").replace(/\\r\\n?/g,"\\n").replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g,"");
+ const code=[];
+ value=value.replace(/```([\\w-]*)\\n?([\\s\\S]*?)```/g,(_,lang,body)=>{const id=code.length;code.push(body);return "@@UZPIC_CODE_"+id+"@@";});
+ let html=escapeHTML(value);
+ html=html.replace(/\\*\\*(.+?)\\*\\*/g,"<strong>$1</strong>").replace(/__(.+?)__/g,"<strong>$1</strong>").replace(/\\*(.+?)\\*/g,"<em>$1</em>").replace(/_(.+?)_/g,"<em>$1</em>").replace(/`([^`]+)`/g,"<code>$1</code>");
+ html=html.replace(/^### (.+)$/gm,"<h4>$1</h4>").replace(/^## (.+)$/gm,"<h3>$1</h3>").replace(/^# (.+)$/gm,"<h3>$1</h3>");
+ html=html.replace(/^\\s*[-*] (.+)$/gm,"<li>$1</li>").replace(/(?:<li>.*<\\/li>\\n?)+/g,block=>"<ul>"+block+"</ul>");
+ html=html.replace(/\\n/g,"<br>");
+ html=html.replace(/@@UZPIC_CODE_(\\d+)@@/g,(_,id)=>"<pre><code>"+escapeHTML(code[Number(id)]||"")+"</code></pre>");
+ element.innerHTML=html;
+}
 async function chat(){
  const input=document.getElementById("question"),q=input.value.trim(),box=document.getElementById("chatResult"),send=document.getElementById("sendBtn");
  if(!q){box.textContent="Avval savolingizni yozing.";return;}
@@ -344,7 +357,7 @@ async function chat(){
   }
   if(!answer)throw new Error(errors.filter(Boolean).slice(0,2).join(" | ")||"Hozir bepul model javob bera olmadi.");
   chatHistory.push({role:"user",content:q},{role:"assistant",content:answer});
-  box.textContent=answer;input.value="";
+  renderChatAnswer(box,answer);input.value="";
  }catch(err){
   const message=err.name==="AbortError"?"AI javobi 90 soniyada kelmadi. Bepul xizmat navbati band bo‘lishi mumkin.":(err.message||"Noma’lum xatolik");
   box.textContent="Chat hozir javob bera olmadi: "+message+". Birozdan keyin qayta urinib ko‘ring.";
