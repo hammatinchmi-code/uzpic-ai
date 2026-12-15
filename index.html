@@ -103,12 +103,39 @@ function speakText(text,language,rate){
  utterance.onerror=()=>{const s=document.getElementById("ttsStatus");if(s)s.textContent="Ovoz ijro etilmadi. Telefonning TTS sozlamalarini tekshiring.";};
  window.speechSynthesis.speak(utterance);
 }
-function readCustomText(){
- const text=document.getElementById("ttsText").value.trim();
+async function translateForSpeech(text,targetLanguage){
+ const target=targetLanguage==="uz-UZ"?"uz":targetLanguage==="ru-RU"?"ru":"en";
+ const chunks=text.match(/[\\s\\S]{1,4500}/g)||[text];
+ const translated=[];
+ for(const chunk of chunks){
+  const url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="+target+"&dt=t&q="+encodeURIComponent(chunk);
+  const response=await fetch(url,{method:"GET"});
+  if(!response.ok)throw new Error("Tarjima xizmati hozir javob bermayapti (HTTP "+response.status+").");
+  const data=await response.json();
+  const result=Array.isArray(data?.[0])?data[0].map(part=>part?.[0]||"").join(""):"";
+  if(!result.trim())throw new Error("Matnni tarjima qilib bo‘lmadi. Keyinroq qayta urinib ko‘ring.");
+  translated.push(result);
+ }
+ return translated.join(" ");
+}
+async function readCustomText(){
+ const input=document.getElementById("ttsText").value.trim();
  const status=document.getElementById("ttsStatus");
- if(!text){status.textContent="Avval o‘qiladigan matnni kiriting.";return;}
- try{speakText(text,document.getElementById("ttsLang").value,document.getElementById("ttsRate").value);}
- catch(e){status.textContent=e.message;}
+ const lang=document.getElementById("ttsLang").value;
+ if(!input){status.textContent="Avval o‘qiladigan matnni kiriting.";return;}
+ const button=document.querySelector(".tts-actions .btn.primary");
+ if(button){button.disabled=true;button.textContent="Tarjima qilinmoqda…";}
+ if("speechSynthesis" in window)window.speechSynthesis.cancel();
+ try{
+  status.textContent="Matn aniqlanmoqda va tanlangan tilga tarjima qilinmoqda…";
+  const translated=await translateForSpeech(input,lang);
+  status.textContent="Tarjima tayyor. Ovoz boshlanmoqda…";
+  speakText(translated,lang,document.getElementById("ttsRate").value);
+ }catch(e){
+  status.textContent="Tarjima yoki ovoz xatosi: "+(e.message||"Noma’lum xato")+". Internetni tekshirib, qayta urinib ko‘ring.";
+ }finally{
+  if(button){button.disabled=false;button.textContent="▶ Ovoz chiqarib o‘qish";}
+ }
 }
 function stopSpeech(){if("speechSynthesis" in window)window.speechSynthesis.cancel();const s=document.getElementById("ttsStatus");if(s)s.textContent="Ovoz to‘xtatildi.";}
 function buildImagePrompt(raw, style){
