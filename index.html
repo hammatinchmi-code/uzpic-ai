@@ -298,17 +298,12 @@ function setAuthMode(register){document.getElementById("loginMode").classList.to
 function authUnavailable(){document.getElementById("authHint").textContent="Kirish tizimi hali serverga ulanmagan. Bu forma hozircha dizayn ko‘rinishida."}
 let chatHistory=[];
 function renderChatAnswer(element,raw){
- const escapeHTML=value=>String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
- let value=String(raw||"").replace(/\\r\\n?/g,"\\n").replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g,"");
- const code=[];
- value=value.replace(/```([\\w-]*)\\n?([\\s\\S]*?)```/g,(_,lang,body)=>{const id=code.length;code.push(body);return "@@UZPIC_CODE_"+id+"@@";});
- let html=escapeHTML(value);
- html=html.replace(/\\*\\*(.+?)\\*\\*/g,"<strong>$1</strong>").replace(/__(.+?)__/g,"<strong>$1</strong>").replace(/\\*(.+?)\\*/g,"<em>$1</em>").replace(/_(.+?)_/g,"<em>$1</em>").replace(/`([^`]+)`/g,"<code>$1</code>");
+ const escapeHTML=value=>String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
+ let html=escapeHTML(String(raw||"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,""));
+ html=html.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/__(.+?)__/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/_(.+?)_/g,"<em>$1</em>").replace(/\x60([^\x60]+)\x60/g,"<code>$1</code>");
  html=html.replace(/^### (.+)$/gm,"<h4>$1</h4>").replace(/^## (.+)$/gm,"<h3>$1</h3>").replace(/^# (.+)$/gm,"<h3>$1</h3>");
- html=html.replace(/^\\s*[-*] (.+)$/gm,"<li>$1</li>").replace(/(?:<li>.*<\\/li>\\n?)+/g,block=>"<ul>"+block+"</ul>");
- html=html.replace(/\\n/g,"<br>");
- html=html.replace(/@@UZPIC_CODE_(\\d+)@@/g,(_,id)=>"<pre><code>"+escapeHTML(code[Number(id)]||"")+"</code></pre>");
- element.innerHTML=html;
+ html=html.replace(/^\s*[-*] (.+)$/gm,"<li>$1</li>").replace(/(?:<li>.*<\/li>\n?)+/g,block=>"<ul>"+block+"</ul>");
+ element.innerHTML=html.replace(/\n/g,"<br>");
 }
 async function chat(){
  const input=document.getElementById("question"),q=input.value.trim(),box=document.getElementById("chatResult"),send=document.getElementById("sendBtn");
