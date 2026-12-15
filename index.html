@@ -33,6 +33,9 @@ function buildImagePrompt(raw, style){
  const input=raw.trim();
  const normalized=input.toLocaleLowerCase("uz").replace(/[.,!?]/g,"").trim();
  const known={
+  "amir temur":"AMIR TIMUR (TAMERLANE), the historical 14th-century Central Asian male ruler and military leader. Depict a mature Central Asian man with a strong dignified face, dark beard and moustache, wearing historically inspired 14th-century Timurid royal clothing and a turban or helmet. He must clearly be a man and the main subject. Historically inspired portrait, not a woman, not a modern fashion model.",
+  "amir timur":"AMIR TIMUR (TAMERLANE), the historical 14th-century Central Asian male ruler and military leader. Depict a mature Central Asian man with a strong dignified face, dark beard and moustache, wearing historically inspired 14th-century Timurid royal clothing and a turban or helmet. He must clearly be a man and the main subject. Historically inspired portrait, not a woman, not a modern fashion model.",
+  "tamerlane":"AMIR TIMUR (TAMERLANE), the historical 14th-century Central Asian male ruler and military leader. Depict a mature Central Asian man with a strong dignified face, dark beard and moustache, wearing historically inspired 14th-century Timurid royal clothing and a turban or helmet. He must clearly be a man and the main subject. Historically inspired portrait, not a woman, not a modern fashion model.",
   "toshkent":"TASHKENT CITYSCAPE, UZBEKISTAN. A wide panoramic aerial view of the real city of Tashkent with the recognizable Tashkent TV Tower, modern Central Asian buildings, tree-lined avenues and parks. Cityscape and architecture are the subject, not a portrait.",
   "ташкент":"TASHKENT CITYSCAPE, UZBEKISTAN. A wide panoramic aerial view of the real city of Tashkent with the recognizable Tashkent TV Tower, modern Central Asian buildings, tree-lined avenues and parks. Cityscape and architecture are the subject, not a portrait.",
   "tashkent":"TASHKENT CITYSCAPE, UZBEKISTAN. A wide panoramic aerial view of the real city of Tashkent with the recognizable Tashkent TV Tower, modern Central Asian buildings, tree-lined avenues and parks. Cityscape and architecture are the subject, not a portrait.",
@@ -47,6 +50,8 @@ function buildImagePrompt(raw, style){
 }
 function buildNegativePrompt(raw){
  const n=raw.trim().toLocaleLowerCase("uz");
+ if(n.includes("amir temur")||n.includes("amir timur")||n.includes("tamerlane")||n==="temur")
+   return "woman, female, girl, young woman, feminine face, beauty model, modern fashion portrait, long feminine hairstyle, unrelated subject, blurry, text, letters, logo, signature, watermark";
  if(["toshkent","ташкент","tashkent","samarqand","samarkand","buxoro","bukhara"].includes(n))
    return "portrait, close-up face, woman, man, human, person, selfie, headshot, beauty photo, studio portrait, unrelated subject, blurry, text, letters, logo, signature, watermark";
  return "unrelated subject, random portrait, blurry, low resolution, distorted anatomy, extra limbs, text, letters, logo, signature, watermark";
