@@ -299,11 +299,20 @@ function authUnavailable(){document.getElementById("authHint").textContent="Kiri
 let chatHistory=[];
 function renderChatAnswer(element,raw){
  const escapeHTML=value=>String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
- let html=escapeHTML(String(raw||"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,""));
- html=html.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/__(.+?)__/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/_(.+?)_/g,"<em>$1</em>").replace(/\x60([^\x60]+)\x60/g,"<code>$1</code>");
- html=html.replace(/^### (.+)$/gm,"<h4>$1</h4>").replace(/^## (.+)$/gm,"<h3>$1</h3>").replace(/^# (.+)$/gm,"<h3>$1</h3>");
- html=html.replace(/^\s*[-*] (.+)$/gm,"<li>$1</li>").replace(/(?:<li>.*<\/li>\n?)+/g,block=>"<ul>"+block+"</ul>");
- element.innerHTML=html.replace(/\n/g,"<br>");
+ let value=String(raw||"").replace(/\r\n?/g,"\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,"");
+ value=value.replace(/```[\s\S]*?```/g,match=>match.replace(/```[\w-]*\n?/g,"").replace(/```/g,""));
+ value=value.replace(/!\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,"$1 ($2)");
+ const lines=value.split("\n").map(line=>{
+  let x=line.trim();
+  if(/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(x))return "";
+  x=x.replace(/^\s{0,3}#{1,6}\s*/,"").replace(/^\s*[-*+]\s+/,"• ").replace(/^\s*>\s?/,"");
+  x=x.replace(/\*\*/g,"").replace(/__/g,"").replace(/~~/g,"").replace(/\x60/g,"").replace(/\|/g,"   •   ");
+  x=x.replace(/\s{2,}/g," ").trim();
+  return x;
+ });
+ let html=escapeHTML(lines.join("\n"));
+ html=html.replace(/\n/g,"<br>");
+ element.innerHTML=html;
 }
 async function chat(){
  const input=document.getElementById("question"),q=input.value.trim(),box=document.getElementById("chatResult"),send=document.getElementById("sendBtn");
