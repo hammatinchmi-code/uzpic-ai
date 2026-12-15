@@ -253,8 +253,16 @@ body[data-background="nature"]>*{position:relative;z-index:1}
 body[data-background="nature"]>header{z-index:10}
 @keyframes seasonDrift{from{background-position:0 -180px,60px -260px,120px -330px}to{background-position:0 760px,60px 780px,120px 850px}}
 @media(prefers-reduced-motion:reduce){body:after{animation:none}}
+
+/* User supplied winter landscape + realistic falling snow (desktop only) */
+body[data-background="winter"]{background:#09111d!important}
+body[data-background="winter"]:before{z-index:0;opacity:1;background:linear-gradient(180deg,#07101b22,#07101b55),url("https://raw.githubusercontent.com/hammatinchmi-code/uzpic-ai/main/Nature_landscape_photography_92a4e296.jpg") center center/cover fixed no-repeat!important;filter:none!important}
+body[data-background="winter"]:after{opacity:0!important}
+#uzpicSnow{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none}
+body[data-background="winter"] #uzpicSnow{display:block}
+@media(max-width:900px){body[data-background="winter"]:before{background-image:none!important}#uzpicSnow{display:none!important}}
 </style></head><body>
-<header><div class="wrap nav"><a class="brand notranslate" translate="no" lang="en" href="#" aria-label="UZPIC AI"><span class="logo"><span class="logo-spark">✦</span></span>UZPIC <span class="grad">AI</span></a><nav class="links"><a href="#features" data-key="features">Imkoniyatlar</a><a href="#studio" data-key="studio">Studio</a><a href="#about" data-key="about">Haqida</a><a href="https://t.me/rustam_bro" target="_blank" data-key="contact">Aloqa</a></nav><div class="season-picker" id="seasonPicker"><span aria-hidden="true">🌿</span><select id="backgroundMode" aria-label="Fon tanlash" title="Fon tanlash"><option value="original">Asl fon</option><option value="nature">Tabiat foni</option></select></div><div class="tools nav-tools"><div class="lang-picker" id="langPicker"><button type="button" class="btn lang-trigger" id="langTrigger" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" onclick="toggleLangMenu()"><span class="lang-trigger-globe" id="langCurrentFlag" aria-hidden="true"></span><span id="langCurrent">UZ</span><span class="lang-chevron">⌄</span></button><div class="lang-menu hidden" id="langMenu" role="menu" aria-label="Sayt tilini tanlang"><button type="button" class="lang-option active" data-lang="uz" role="menuitemradio" aria-checked="true" onclick="chooseSiteLanguage('uz')"><span class="lang-flag" data-flag="uz"></span><span class="lang-option-copy"><b>O‘zbekcha</b><small>Uzbek</small></span><span class="lang-option-code">UZ</span><span class="lang-option-check">✓</span></button><button type="button" class="lang-option" data-lang="en" role="menuitemradio" aria-checked="false" onclick="chooseSiteLanguage('en')"><span class="lang-flag" data-flag="en"></span><span class="lang-option-copy"><b>English</b><small>English</small></span><span class="lang-option-code">EN</span><span class="lang-option-check">✓</span></button><button type="button" class="lang-option" data-lang="ru" role="menuitemradio" aria-checked="false" onclick="chooseSiteLanguage('ru')"><span class="lang-flag" data-flag="ru"></span><span class="lang-option-copy"><b>Русский</b><small>Russian</small></span><span class="lang-option-code">RU</span><span class="lang-option-check">✓</span></button></div><select class="hidden" id="lang" aria-label="Language"><option value="uz">UZ</option><option value="en">EN</option><option value="ru">RU</option></select></div><button class="btn login-btn" onclick="showAuth()" data-key="login">Kirish</button></div></div></header>
+<header><div class="wrap nav"><a class="brand notranslate" translate="no" lang="en" href="#" aria-label="UZPIC AI"><span class="logo"><span class="logo-spark">✦</span></span>UZPIC <span class="grad">AI</span></a><nav class="links"><a href="#features" data-key="features">Imkoniyatlar</a><a href="#studio" data-key="studio">Studio</a><a href="#about" data-key="about">Haqida</a><a href="https://t.me/rustam_bro" target="_blank" data-key="contact">Aloqa</a></nav><div class="season-picker" id="seasonPicker"><span aria-hidden="true">🌿</span><select id="backgroundMode" aria-label="Fon tanlash" title="Fon tanlash"><option value="original">Asl fon</option><option value="winter">Qishki tog‘ foni</option></select></div><div class="tools nav-tools"><div class="lang-picker" id="langPicker"><button type="button" class="btn lang-trigger" id="langTrigger" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" onclick="toggleLangMenu()"><span class="lang-trigger-globe" id="langCurrentFlag" aria-hidden="true"></span><span id="langCurrent">UZ</span><span class="lang-chevron">⌄</span></button><div class="lang-menu hidden" id="langMenu" role="menu" aria-label="Sayt tilini tanlang"><button type="button" class="lang-option active" data-lang="uz" role="menuitemradio" aria-checked="true" onclick="chooseSiteLanguage('uz')"><span class="lang-flag" data-flag="uz"></span><span class="lang-option-copy"><b>O‘zbekcha</b><small>Uzbek</small></span><span class="lang-option-code">UZ</span><span class="lang-option-check">✓</span></button><button type="button" class="lang-option" data-lang="en" role="menuitemradio" aria-checked="false" onclick="chooseSiteLanguage('en')"><span class="lang-flag" data-flag="en"></span><span class="lang-option-copy"><b>English</b><small>English</small></span><span class="lang-option-code">EN</span><span class="lang-option-check">✓</span></button><button type="button" class="lang-option" data-lang="ru" role="menuitemradio" aria-checked="false" onclick="chooseSiteLanguage('ru')"><span class="lang-flag" data-flag="ru"></span><span class="lang-option-copy"><b>Русский</b><small>Russian</small></span><span class="lang-option-code">RU</span><span class="lang-option-check">✓</span></button></div><select class="hidden" id="lang" aria-label="Language"><option value="uz">UZ</option><option value="en">EN</option><option value="ru">RU</option></select></div><button class="btn login-btn" onclick="showAuth()" data-key="login">Kirish</button></div></div></header>
 <main class="wrap"><section class="hero"><span class="pill">✦ <span data-key="badge">Yangi avlod ijodiy AI platformasi</span></span><h1 data-key="headline">G‘oyalaringizni <span class="grad">cheksiz imkoniyatga</span> aylantiring</h1><p data-key="intro">Savollarga javob, yangi g‘oyalar va tasvirlar uchun yagona ijodiy makon.</p><div class="actions"><a href="#studio"><button class="btn primary" data-key="start">Bepul boshlash →</button></a><a href="#features"><button class="btn" data-key="explore">Imkoniyatlar</button></a></div></section>
 <section class="section" id="features"><div class="heading"><h2 data-key="why">Bitta platforma. Ko‘plab imkoniyatlar.</h2><p data-key="whySub">Ijod va bilim uchun kerakli vositalar bir joyda.</p></div><div class="cards"><article class="card"><div class="ico sticker-icon" role="img" aria-label="AI robot">🤖</div><h3 data-key="chatTitle">AI yordamchi</h3><p data-key="chatDesc">Savollar bering va yangi g‘oyalarni o‘rganing.</p></article><article class="card"><div class="ico sticker-icon" role="img" aria-label="Rasm yaratish">🖼️</div><h3 data-key="imageTitle">Promptdan rasm</h3><p data-key="imageDesc">Matn orqali tasvir g‘oyalarini yarating.</p></article><article class="card"><div class="ico sticker-icon" role="img" aria-label="Shaxsiy profil">👤</div><h3 data-key="accountTitle">Shaxsiy profil</h3><p data-key="accountDesc">Akkaunt xizmati backend ulangach ishga tushadi.</p></article></div></section>
  <section class="section" id="studio"><div class="heading"><h2 data-key="studioTitle">UZPIC ijodiy studio</h2><p data-key="studioSub">Kerakli bo‘limni tanlang.</p></div><div class="studio"><aside class="panel side"><button id="chatBtn" class="active" onclick="tab('chat')" data-key="chatTab">✧ AI Chat</button><button id="imageBtn" onclick="tab('image')" data-key="imageTab">▧ Rasm yaratish</button><button id="ttsBtn" onclick="tab('tts')" data-key="ttsTab">🔊 Matnni ovozga</button><button id="videoBtn" class="video-nav-btn" data-tab="video" onclick="tab(this.dataset.tab)" data-key="videoTab">Video Studio</button><button id="profileBtn" onclick="showAuth()" data-key="profile">Profil / Tarix</button></aside><div class="panel" id="chatPanel"><h3 data-key="ask">UZPIC AI’dan so‘rang</h3><p class="muted" data-key="demo">Bepul AI modellari orqali javob olinadi. Javoblar ba’zan xato qilishi mumkin.</p><textarea id="question" class="field" placeholder="Savolingizni yozing..."></textarea><div class="tools"><button id="sendBtn" class="btn primary" onclick="chat()" data-key="send">Yuborish →</button></div><div class="result" id="chatResult" aria-live="polite">Javob shu yerda ko‘rinadi.</div></div><div class="panel hidden" id="imagePanel"><h3 data-key="make">Qanday rasm yaratamiz?</h3><p class="muted" data-key="describe">Tasvirni batafsil tasvirlab bering.</p><textarea id="prompt" class="field" placeholder="Masalan: futuristik Toshkent, quyosh botishi..."></textarea><div class="image-options">
@@ -732,17 +740,41 @@ createVideo=async function(){const promptText=document.getElementById("videoProm
 (function(){
  const picker=document.getElementById("backgroundMode");
  if(!picker)return;
- const seasonForMonth=m=>m>=2&&m<=4?"spring":m>=5&&m<=7?"summer":m>=8&&m<=10?"autumn":"winter";
- function applyBackground(mode){
-  const season=seasonForMonth(new Date().getMonth());
-  document.body.dataset.background=mode;
-  document.body.dataset.season=season;
-  picker.value=mode;
-  try{localStorage.setItem("uzpic-background-mode",mode);}catch(e){}
+ const isDesktop=()=>window.matchMedia("(min-width: 901px)").matches;
+ let canvas=null,ctx=null,flakes=[],raf=0,w=0,h=0,dpr=1;
+ function resize(){
+  if(!canvas||!ctx)return;
+  dpr=Math.min(window.devicePixelRatio||1,2);w=window.innerWidth;h=window.innerHeight;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=Math.min(240,Math.max(90,Math.round(w*h/6500)));
+  flakes=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,r:.7+Math.random()*2.6,v:.65+Math.random()*2.1,drift:(Math.random()-.5)*.8,phase:Math.random()*Math.PI*2,alpha:.35+Math.random()*.6}));
  }
- let saved="original";
- try{saved=localStorage.getItem("uzpic-background-mode")||"original";}catch(e){}
- applyBackground(saved==="nature"?"nature":"original");
+ function draw(){
+  if(!ctx||document.body.dataset.background!=="winter"||!isDesktop()){raf=0;return;}
+  ctx.clearRect(0,0,w,h);
+  for(const f of flakes){
+   f.phase+=.012;f.y+=f.v;f.x+=f.drift+Math.sin(f.phase)*.32;
+   if(f.y>h+8){f.y=-8;f.x=Math.random()*w;}
+   if(f.x<-10)f.x=w+10;if(f.x>w+10)f.x=-10;
+   ctx.beginPath();ctx.fillStyle="rgba(255,255,255,"+f.alpha+")";ctx.shadowColor="rgba(255,255,255,.65)";ctx.shadowBlur=f.r>2?7:3;ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+  }
+  ctx.shadowBlur=0;raf=requestAnimationFrame(draw);
+ }
+ function stopSnow(){if(raf)cancelAnimationFrame(raf);raf=0;if(ctx)ctx.clearRect(0,0,w,h);}
+ function startSnow(){
+  stopSnow();if(!isDesktop()||document.body.dataset.background!=="winter")return;
+  if(!canvas){canvas=document.createElement("canvas");canvas.id="uzpicSnow";canvas.setAttribute("aria-hidden","true");document.body.appendChild(canvas);ctx=canvas.getContext("2d",{alpha:true});}
+  resize();draw();
+ }
+ function applyBackground(mode){
+  const selected=mode==="winter"&&isDesktop()?"winter":"original";
+  document.body.dataset.background=selected;picker.value=mode;
+  try{localStorage.setItem("uzpic-background-mode",mode);}catch(e){}
+  if(selected==="winter")startSnow();else stopSnow();
+ }
+ let saved="original";try{saved=localStorage.getItem("uzpic-background-mode")||"original";}catch(e){}
+ applyBackground(saved);
  picker.addEventListener("change",()=>applyBackground(picker.value));
+ window.addEventListener("resize",()=>{if(document.body.dataset.background==="winter")startSnow();});
 })();
 </script></body></html>
