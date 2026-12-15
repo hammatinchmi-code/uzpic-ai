@@ -22,6 +22,19 @@
 \n/* Polished text-to-speech studio */\n.tts-panel{padding:clamp(18px,4vw,30px);overflow:hidden;position:relative;background:radial-gradient(ellipse at 100% 0%,#3b2c7a55,transparent 42%),linear-gradient(145deg,#171d3b,#0d1227);border-color:#3a4270;box-shadow:0 18px 50px #0004}.tts-heading{display:flex;align-items:flex-start;gap:15px;margin-bottom:25px}.tts-icon{flex:0 0 54px;height:54px;border-radius:17px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#8b65ff,#26b9ed);box-shadow:0 8px 24px #725aff55}.tts-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#9c8aff}.tts-heading h3{font-size:23px;line-height:1.25;margin:4px 0 5px}.tts-heading p{font-size:14px;margin:0}.tts-label,.tts-control label{display:block;font-size:11px;letter-spacing:1.2px;font-weight:800;color:#aeb8dc;margin:0 0 8px}.tts-input{min-height:155px;padding:16px 17px;background:#090e20;border-color:#343d68;border-radius:16px;font-size:16px;line-height:1.65}.tts-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:17px}.tts-control{min-width:0}.tts-control .btn{width:100%;min-width:0;padding:12px 10px;border-radius:13px;text-align:left;background:#0d1430;border-color:#38436f;font-size:14px}.tts-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:18px}.tts-actions .btn{min-height:50px;padding:12px 17px;border-radius:14px;font-weight:750}.tts-stop{background:#171d35;border-color:#3b456d}.tts-status{display:flex;align-items:center;gap:10px;min-height:65px;margin-top:18px;padding:15px 16px;border:1px solid #34416b;border-style:solid;background:#0a1024;color:#d6defd;border-radius:14px;font-size:14px}.status-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#7e8bb7;box-shadow:0 0 0 4px #7e8bb722}.tts-note{font-size:12px;color:#929cbd;margin:12px 2px 0}.tts-control select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#aeb8dc 50%),linear-gradient(135deg,#aeb8dc 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:25px}@media(max-width:520px){.tts-controls{grid-template-columns:1fr 1fr}.tts-control:nth-child(2){grid-column:1/-1;grid-row:2}.tts-actions{grid-template-columns:1fr}.tts-heading h3{font-size:20px}.tts-input{min-height:140px}}\n
 /* Language picker cards and voice selector */
 .tts-language{grid-column:1/-1!important;width:100%;min-width:0;margin-bottom:4px}.language-options{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.language-option{min-height:112px;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 6px;gap:6px;overflow:hidden}.language-option>span:nth-child(2){min-width:0;width:100%}.language-option b,.language-option small{white-space:normal;overflow-wrap:anywhere}.language-check{position:absolute;right:9px;top:7px;margin:0}.tts-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tts-control{min-width:0}.tts-control .btn{width:100%;max-width:100%}.tts-control:nth-child(2){grid-column:1/-1}.tts-control:nth-child(3){grid-column:1/-1}.language-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.language-option{position:relative;display:flex;align-items:center;gap:9px;min-width:0;text-align:left;padding:12px 10px;border:1px solid #36416b;border-radius:14px;background:linear-gradient(145deg,#111a36,#0b1228);color:#e8edff;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}.language-option:active{transform:scale(.98)}.language-option.active{border-color:#9b83ff;background:linear-gradient(145deg,#33256a88,#153b6588);box-shadow:inset 0 0 0 1px #9275ff55,0 7px 22px #5944c522}.language-flag{font-size:23px;flex:0 0 auto}.language-option b,.language-option small{display:block}.language-option b{font-size:13px;line-height:1.25}.language-option small{font-size:10px;color:#9da9cc;margin-top:3px}.language-check{display:none;margin-left:auto;color:#bbaaff;font-weight:900}.language-option.active .language-check{display:block}.tts-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.tts-control:nth-child(2){grid-column:1}.tts-control:nth-child(3){grid-column:2}.tts-control select+select{margin-top:7px}@media(max-width:520px){.language-options{gap:6px}.language-option{padding:11px 7px;gap:6px;flex-wrap:wrap}.language-flag{font-size:20px}.language-option b{font-size:12px}.language-option small{font-size:9px}.language-check{font-size:12px}.tts-controls{grid-template-columns:1fr 1fr}.tts-control:nth-child(2){grid-column:1}.tts-control:nth-child(3){grid-column:2}}
+
+/* Final mobile fixes: prevent language labels clipping and make voice controls clear */
+.language-options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;width:100%!important}
+.language-option{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:122px!important;padding:14px 4px 10px!important;gap:7px!important;overflow:visible!important;text-align:center!important}
+.language-option>span:nth-child(2){display:block!important;width:100%!important;min-width:0!important}
+.language-option b{display:block!important;font-size:clamp(10px,3.1vw,13px)!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important}
+.language-option small{display:block!important;font-size:10px!important;line-height:1.2!important;white-space:normal!important}
+.language-flag{font-size:22px!important}
+.language-check{position:absolute!important;top:5px!important;right:7px!important;margin:0!important}
+.tts-controls{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+.tts-control:nth-child(2),.tts-control:nth-child(3){grid-column:1!important;grid-row:auto!important}
+.tts-control select{min-height:50px!important;width:100%!important;box-sizing:border-box!important}
+@media(min-width:520px){.tts-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tts-language{grid-column:1/-1!important}.tts-control:nth-child(2){grid-column:1!important}.tts-control:nth-child(3){grid-column:2!important}}
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#"><span class="logo">✦</span>UZPIC <span class="grad">AI</span></a><nav class="links"><a href="#features" data-key="features">Imkoniyatlar</a><a href="#studio" data-key="studio">Studio</a><a href="#about" data-key="about">Haqida</a><a href="https://t.me/rustam_bro" target="_blank">Aloqa</a></nav><div class="tools"><select class="btn" id="lang" aria-label="Language"><option value="uz">UZ</option><option value="en">EN</option><option value="ru">RU</option></select><button class="btn" onclick="showAuth()" data-key="login">Kirish</button></div></div></header>
 <main class="wrap"><section class="hero"><span class="pill">✦ <span data-key="badge">Yangi avlod ijodiy AI platformasi</span></span><h1 data-key="headline">G‘oyalaringizni <span class="grad">cheksiz imkoniyatga</span> aylantiring</h1><p data-key="intro">Savollarga javob, yangi g‘oyalar va tasvirlar uchun yagona ijodiy makon.</p><div class="actions"><a href="#studio"><button class="btn primary" data-key="start">Bepul boshlash →</button></a><a href="#features"><button class="btn" data-key="explore">Imkoniyatlar</button></a></div></section>
@@ -54,19 +67,25 @@ async function chat(){
 }
 function setTTSLanguage(lang,button){const field=document.getElementById("ttsLang");if(field)field.value=lang;document.querySelectorAll(".language-option").forEach(el=>el.classList.toggle("active",el===button));refreshTTSVoices();}
 function refreshTTSVoices(){
- const select=document.getElementById("ttsVoice");if(!select||!("speechSynthesis" in window))return;
- const lang=document.getElementById("ttsLang").value.toLowerCase(),gender=document.getElementById("ttsGender")?.value||"all";
+ const select=document.getElementById("ttsVoice");
+ if(!select||!("speechSynthesis" in window))return;
+ const lang=(document.getElementById("ttsLang")?.value||"uz-UZ").toLowerCase();
+ const gender=document.getElementById("ttsGender")?.value||"all";
  const voices=window.speechSynthesis.getVoices();
  const matches=voices.filter(v=>v.lang.toLowerCase()===lang||(lang!=="uz-uz"&&v.lang.toLowerCase().startsWith(lang.slice(0,2)+"-")));
- const maleHints=/(male|man|david|mark|guy|james|daniel|george|alex|tom|fred|aaron|andrew|brian|eric|guy|jason|lee|oliver|ryan)/i,femaleHints=/(female|woman|zira|samantha|victoria|susan|karen|ava|jenny|aria|sara|linda)/i;
- const filtered=gender==="all"?matches:matches.filter(v=>(gender==="male"?maleHints:femaleHints).test(v.name));
- const usingFallback=gender!=="all"&&filtered.length===0&&matches.length>0;
- const available=filtered.length?filtered:matches;
+ const maleHints=/(male|man|david|mark|guy|james|daniel|george|alex|tom|fred|aaron|andrew|brian|eric|jason|lee|oliver|ryan)/i;
+ const femaleHints=/(female|woman|zira|samantha|victoria|susan|karen|ava|jenny|aria|sara|linda)/i;
+ let chosen=gender==="male"?matches.filter(v=>maleHints.test(v.name)):gender==="female"?matches.filter(v=>femaleHints.test(v.name)):matches;
+ let message="";
+ if(!chosen.length){
+   chosen=matches;
+   if(!matches.length)message=lang==="uz-uz"?"Bu qurilmada o‘zbekcha ovoz paketi topilmadi.":"Bu til uchun qurilmada ovoz topilmadi.";
+   else message=gender==="male"?"Erkak ovozi aniqlanmadi — mavjud ovozlar ko‘rsatildi.":gender==="female"?"Ayol ovozi aniqlanmadi — mavjud ovozlar ko‘rsatildi.":"Ovoz mavjud emas.";
+ }
  select.innerHTML="";
- if(usingFallback){const note=document.createElement("option");note.value="";note.disabled=true;note.textContent=gender==="male"?"Erkak ovozi qurilmada topilmadi — mavjud ovozlar:":"Tanlangan ovoz turi topilmadi — mavjud ovozlar:";select.appendChild(note);}
- if(!available.length){const o=document.createElement("option");o.value="";o.textContent=matches.length===0?(lang==="uz-uz"?"O‘zbekcha ovoz qurilmada mavjud emas":"Bu til uchun ovoz qurilmada mavjud emas"):"Ovoz topilmadi";select.appendChild(o);return;}
- available.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" · "+v.lang;select.appendChild(o);});
- select.value=available[0].name;
+ if(message){const note=document.createElement("option");note.value="";note.textContent=message;select.appendChild(note);}
+ chosen.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" · "+v.lang;select.appendChild(o);});
+ if(chosen.length)select.value=chosen[0].name;
 }
 if("speechSynthesis" in window){window.speechSynthesis.onvoiceschanged=refreshTTSVoices;setTimeout(refreshTTSVoices,300);}
 function speakText(text,language,rate){
