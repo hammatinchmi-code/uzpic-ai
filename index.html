@@ -290,7 +290,7 @@ function buildNegativePrompt(raw){
  return "unrelated subject, random portrait, blurry, low resolution, distorted anatomy, extra limbs, text, letters, logo, signature, watermark";
 }
 async function chooseImageOption(id,value){const select=document.getElementById(id);if(!select)return;select.value=value;const group=id==="ratio"?".ratio-choices":".style-choices";document.querySelectorAll(group+" .image-choice").forEach(button=>{const active=button.dataset.value===value;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});}
-function generate(){
+async function generate(){
  const p=document.getElementById("prompt").value.trim(),box=document.getElementById("imageResult");
  if(!p){box.textContent="Avval prompt yozing.";return;}
  const ratio=document.getElementById("ratio").value,style=document.getElementById("style").value;
