@@ -431,45 +431,56 @@ function buildNegativePrompt(raw){
  return "unrelated subject, random portrait, blurry, low resolution, distorted anatomy, extra limbs, text, letters, logo, signature, watermark";
 }
 async function chooseImageOption(id,value){const select=document.getElementById(id);if(!select)return;select.value=value;const group=id==="ratio"?".ratio-choices":".style-choices";document.querySelectorAll(group+" .image-choice").forEach(button=>{const active=button.dataset.value===value;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});}
-async function generate(){
- const p=document.getElementById("prompt").value.trim(),box=document.getElementById("imageResult");
+function generate(){
+ const p=document.getElementById("prompt").value.trim();
+ const box=document.getElementById("imageResult");
  if(!p){box.textContent="Avval prompt yozing.";return;}
- const ratio=document.getElementById("ratio").value,style=document.getElementById("style").value;
- const dims={"1:1":[512,512],"16:9":[768,432],"9:16":[432,768]}[ratio]||[512,512];
- const fullPrompt=buildImagePrompt(p,style);
+ const ratio=document.getElementById("ratio").value;
+ const style=document.getElementById("style").value;
+ const ratioText={"1:1":"square 1:1 composition","16:9":"wide landscape 16:9 composition","9:16":"vertical portrait 9:16 composition"}[ratio]||"square composition";
+ const fullPrompt=buildImagePrompt(p,style)+"\\n\\nOUTPUT FORMAT: "+ratioText+". In Google Flow, choose Image and set the same aspect ratio before generating.";
  box.replaceChildren();
- const status=document.createElement("p");
- status.textContent="Bepul rasm xizmati orqali yaratilmoqda… Odatda 10–60 soniya.";
- box.appendChild(status);
- const button=document.querySelector("#imagePanel .image-generate-btn");
- if(button){button.disabled=true;button.dataset.oldText=button.textContent;button.textContent="Yaratilmoqda…";}
- const seed=Math.floor(Math.random()*2147483647);
- const negative=buildNegativePrompt(p)+" anime, manga, photorealistic human, computer screen, monitor frame, browser window, screenshot, user interface, border, watermark, logo, signature, text";
- const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+"?width="+dims[0]+"&height="+dims[1]+"&seed="+seed+"&nologo=true&negative_prompt="+encodeURIComponent(negative);
- const img=document.createElement("img");img.className="generated-image";img.alt="UZPIC AI yaratgan rasm";img.referrerPolicy="no-referrer";
- const timeout=setTimeout(()=>{img.src="";finishError("Rasm xizmati vaqtida javob bermadi. Keyinroq qayta urinib ko‘ring.");},90000);
- let finished=false;
- function finishError(message){
-  if(finished)return;finished=true;clearTimeout(timeout);
-  box.textContent=message;
-  if(button){button.disabled=false;button.textContent=button.dataset.oldText||"Rasm yaratish ✦";}
- }
- img.onload=()=>{
-  if(finished)return;finished=true;clearTimeout(timeout);
-  box.replaceChildren(img);
-  const note=document.createElement("p");note.className="muted";
-  note.textContent="Bepul model orqali yaratildi. Xizmat band bo‘lsa, bir muddat kutib qayta urinib ko‘ring.";
-  box.appendChild(note);
-  const tools=document.createElement("div");tools.className="tools";tools.style.marginTop="12px";
-  const dl=document.createElement("a");dl.className="btn primary";dl.textContent="⬇ Rasmni yuklab olish";dl.href=url;dl.download="uzpic-ai-image.jpg";dl.target="_blank";dl.rel="noopener";tools.appendChild(dl);
-  const open=document.createElement("a");open.className="btn";open.textContent="Rasmni ochish";open.href=url;open.target="_blank";open.rel="noopener";tools.appendChild(open);
-  box.appendChild(tools);
-  if(button){button.disabled=false;button.textContent=button.dataset.oldText||"Rasm yaratish ✦";}
+ const title=document.createElement("p");
+ title.textContent="Google Flow uchun tayyor prompt:";
+ box.appendChild(title);
+ const info=document.createElement("p");
+ info.className="muted";
+ info.textContent="Prompt nusxalanadi va Google Flow ochiladi. Flow ichida Image rejimini tanlang, formatni "+ratio+" qiling va promptni joylashtirib Generate bosing.";
+ box.appendChild(info);
+ const field=document.createElement("textarea");
+ field.className="field";
+ field.rows=7;
+ field.readOnly=true;
+ field.value=fullPrompt;
+ field.setAttribute("aria-label","Google Flow uchun tayyor prompt");
+ box.appendChild(field);
+ const tools=document.createElement("div");
+ tools.className="tools";
+ tools.style.marginTop="12px";
+ const copy=document.createElement("button");
+ copy.type="button";
+ copy.className="btn primary";
+ copy.textContent="Promptni nusxalash";
+ copy.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(fullPrompt);
+   copy.textContent="Nusxalandi ✓";
+  }catch(e){
+   field.focus();field.select();
+   copy.textContent="Matn belgilandi — Nusxalashni tanlang";
+  }
  };
- img.onerror=()=>{
-  finishError("Rasm hozir yaratilmayapti: bepul xizmat vaqtinchalik cheklov qo‘ygan yoki band. Taxminan 45–60 soniya kutib, qayta urinib ko‘ring.");
- };
- img.src=url;
+ tools.appendChild(copy);
+ const open=document.createElement("a");
+ open.className="btn";
+ open.href="https://labs.google/fx/tools/flow";
+ open.target="_blank";
+ open.rel="noopener noreferrer";
+ open.textContent="Google Flow’ni ochish ↗";
+ tools.appendChild(open);
+ box.appendChild(tools);
+ try{navigator.clipboard.writeText(fullPrompt).then(()=>{copy.textContent="Prompt nusxalandi ✓";}).catch(()=>{});}catch(e){}
+ try{window.open("https://labs.google/fx/tools/flow","_blank","noopener");}catch(e){}
 }
 </script>
 <script>
