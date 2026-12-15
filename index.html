@@ -440,7 +440,7 @@ async function translateForSpeech(text,targetLanguage){
  const chunks=text.match(/[\\s\\S]{1,4500}/g)||[text];
  const translated=[];
  for(const chunk of chunks){
-  const url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="+target+"&dt=t&q="+encodeURIComponent(chunk);
+  const sourceLanguage=target==="uz"?"auto":"uz";const url="https://translate.googleapis.com/translate_a/single?client=gtx&sl="+sourceLanguage+"&tl="+target+"&dt=t&q="+encodeURIComponent(chunk);
   const response=await fetch(url,{method:"GET"});
   if(!response.ok)throw new Error("Tarjima xizmati hozir javob bermayapti (HTTP "+response.status+").");
   const data=await response.json();
@@ -459,7 +459,7 @@ async function readCustomText(){
  if(button){button.disabled=true;button.textContent="Tarjima qilinmoqda…";}
  if("speechSynthesis" in window)window.speechSynthesis.cancel();
  try{
-  status.textContent="Matn aniqlanmoqda va tanlangan tilga tarjima qilinmoqda…";
+  status.textContent=lang==="uz-UZ"?"O‘zbekcha ovoz uchun matn tayyorlanmoqda…":lang==="ru-RU"?"Matn rus tiliga tarjima qilinmoqda…":"Matn ingliz tiliga tarjima qilinmoqda…";
   const translated=await translateForSpeech(input,lang);
   status.textContent="Tarjima tayyor. Ovoz boshlanmoqda…";
   speakText(translated,lang,document.getElementById("ttsRate").value);
