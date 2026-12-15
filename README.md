@@ -15,7 +15,8 @@ UZPIC AI — responsive, static front-end for a multilingual creative AI website
 - Telegram contact: https://t.me/rustam_bro
 
 ## Important limitations
-- The AI chat and image generator rely on external services. Their availability, speed, accuracy, free quotas, and watermark behavior are controlled by those providers and cannot be guaranteed.
+- The AI chat now uses the anonymous llmfaucet.dev gateway (`auto:fast`) as a best-effort free fallback. Its public project documents a 20-request/day anonymous limit and warns that free upstream capacity can change or become unavailable. This gateway is experimental, not a production SLA.
+- Image generation still relies on the external Pollinations image endpoint. Current Pollinations documentation requires authentication for generation requests; anonymous image generation is not guaranteed to work.
 - The image service may rate-limit requests or fail temporarily. Image generation can interpret prompts incorrectly.
 - Browser Text-to-Speech depends on installed device voices. Uzbek voice availability varies by device.
 - Email sign-in, account creation, saved chat history across devices, and a user database are not connected. The sign-in form is only a placeholder.
