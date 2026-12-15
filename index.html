@@ -269,6 +269,11 @@ body[data-background="winter"] #uzpicSnow{display:block}
 @media(max-width:900px){body[data-background="winter"]{background-image:none!important}#uzpicSnow{display:none!important}}
 /* Keep background selector directly beside language selector on desktop */
 @media(min-width:901px){.nav{justify-content:flex-start!important}.links{margin-left:auto!important}.season-picker{margin-left:24px!important}.nav-tools{margin-left:12px!important;flex:0 0 auto}.season-picker select{max-width:125px}}
+
+/* Mobile-only automatic seasonal ambience; desktop appearance remains unchanged. */
+#uzpicMobileSeason{display:none}
+@media(max-width:900px){#uzpicMobileSeason{display:block}}
+@media(prefers-reduced-motion:reduce){#uzpicMobileSeason,#uzpicSnow{display:none!important}}
 </style></head><body>
 <header><div class="wrap nav"><a class="brand notranslate" translate="no" lang="en" href="#" aria-label="UZPIC AI"><span class="logo"><span class="logo-spark">✦</span></span>UZPIC <span class="grad">AI</span></a><nav class="links"><a href="#features" data-key="features">Imkoniyatlar</a><a href="#studio" data-key="studio">Studio</a><a href="#about" data-key="about">Haqida</a><a href="https://t.me/rustam_bro" target="_blank" data-key="contact">Aloqa</a></nav><div class="season-picker" id="seasonPicker"><span aria-hidden="true">🌿</span><select id="backgroundMode" aria-label="Fon tanlash" title="Fon tanlash"><option value="original">Asl fon</option><option value="winter">Qishki tog‘ foni</option></select></div><div class="tools nav-tools"><div class="lang-picker" id="langPicker"><button type="button" class="btn lang-trigger" id="langTrigger" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" onclick="toggleLangMenu()"><span class="lang-trigger-globe" id="langCurrentFlag" aria-hidden="true"></span><span id="langCurrent">UZ</span><span class="lang-chevron">⌄</span></button><div class="lang-menu hidden" id="langMenu" role="menu" aria-label="Sayt tilini tanlang"><button type="button" class="lang-option active" data-lang="uz" role="menuitemradio" aria-checked="true" onclick="chooseSiteLanguage('uz')"><span class="lang-flag" data-flag="uz"></span><span class="lang-option-copy"><b>O‘zbekcha</b><small>Uzbek</small></span><span class="lang-option-code">UZ</span><span class="lang-option-check">✓</span></button><button type="button" class="lang-option" data-lang="en" role="menuitemradio" aria-checked="false" onclick="chooseSiteLanguage('en')"><span class="lang-flag" data-flag="en"></span><span class="lang-option-copy"><b>English</b><small>English</small></span><span class="lang-option-code">EN</span><span class="lang-option-check">✓</span></button><button type="button" class="lang-option" data-lang="ru" role="menuitemradio" aria-checked="false" onclick="chooseSiteLanguage('ru')"><span class="lang-flag" data-flag="ru"></span><span class="lang-option-copy"><b>Русский</b><small>Russian</small></span><span class="lang-option-code">RU</span><span class="lang-option-check">✓</span></button></div><select class="hidden" id="lang" aria-label="Language"><option value="uz">UZ</option><option value="en">EN</option><option value="ru">RU</option></select></div><button class="btn login-btn" onclick="showAuth()" data-key="login">Kirish</button></div></div></header>
 <main class="wrap"><section class="hero"><span class="pill">✦ <span data-key="badge">Yangi avlod ijodiy AI platformasi</span></span><h1 data-key="headline">G‘oyalaringizni <span class="grad">cheksiz imkoniyatga</span> aylantiring</h1><p data-key="intro">Savollarga javob, yangi g‘oyalar va tasvirlar uchun yagona ijodiy makon.</p><div class="actions"><a href="#studio"><button class="btn primary" data-key="start">Bepul boshlash →</button></a><a href="#features"><button class="btn" data-key="explore">Imkoniyatlar</button></a></div></section>
@@ -747,42 +752,130 @@ createVideo=async function(){const promptText=document.getElementById("videoProm
 <script>
 (function(){
  const picker=document.getElementById("backgroundMode");
- if(!picker)return;
- const isDesktop=()=>window.matchMedia("(min-width: 901px)").matches;
- let canvas=null,ctx=null,flakes=[],raf=0,w=0,h=0,dpr=1;
- function resize(){
-  if(!canvas||!ctx)return;
-  dpr=Math.min(window.devicePixelRatio||1,2);w=window.innerWidth;h=window.innerHeight;
-  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.min(240,Math.max(90,Math.round(w*h/6500)));
-  flakes=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,r:.7+Math.random()*2.6,v:.65+Math.random()*2.1,drift:(Math.random()-.5)*.8,phase:Math.random()*Math.PI*2,alpha:.35+Math.random()*.6}));
+ const desktop=()=>window.matchMedia("(min-width: 901px)").matches;
+ const reduced=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+ // Desktop: keep the existing user-selected winter mountain scene and snowfall.
+ let snowCanvas=null,snowCtx=null,snowflakes=[],snowRaf=0,sw=0,sh=0,sdpr=1;
+ function resizeSnow(){
+  if(!snowCanvas||!snowCtx)return;
+  sdpr=Math.min(window.devicePixelRatio||1,2);sw=window.innerWidth;sh=window.innerHeight;
+  snowCanvas.width=Math.round(sw*sdpr);snowCanvas.height=Math.round(sh*sdpr);snowCtx.setTransform(sdpr,0,0,sdpr,0,0);
+  const count=Math.min(240,Math.max(90,Math.round(sw*sh/6500)));
+  snowflakes=Array.from({length:count},()=>({x:Math.random()*sw,y:Math.random()*sh,r:.7+Math.random()*2.6,v:.65+Math.random()*2.1,drift:(Math.random()-.5)*.8,phase:Math.random()*Math.PI*2,alpha:.35+Math.random()*.6}));
  }
- function draw(){
-  if(!ctx||document.body.dataset.background!=="winter"||!isDesktop()){raf=0;return;}
-  ctx.clearRect(0,0,w,h);
-  for(const f of flakes){
+ function drawSnow(){
+  if(!snowCtx||document.body.dataset.background!=="winter"||!desktop()||document.hidden||reduced()){snowRaf=0;return;}
+  snowCtx.clearRect(0,0,sw,sh);
+  for(const f of snowflakes){
    f.phase+=.012;f.y+=f.v;f.x+=f.drift+Math.sin(f.phase)*.32;
-   if(f.y>h+8){f.y=-8;f.x=Math.random()*w;}
-   if(f.x<-10)f.x=w+10;if(f.x>w+10)f.x=-10;
-   ctx.beginPath();ctx.fillStyle="rgba(255,255,255,"+f.alpha+")";ctx.shadowColor="rgba(255,255,255,.65)";ctx.shadowBlur=f.r>2?7:3;ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+   if(f.y>sh+8){f.y=-8;f.x=Math.random()*sw;}
+   if(f.x<-10)f.x=sw+10;if(f.x>sw+10)f.x=-10;
+   snowCtx.beginPath();snowCtx.fillStyle="rgba(255,255,255,"+f.alpha+")";snowCtx.shadowColor="rgba(255,255,255,.65)";snowCtx.shadowBlur=f.r>2?7:3;snowCtx.arc(f.x,f.y,f.r,0,Math.PI*2);snowCtx.fill();
   }
-  ctx.shadowBlur=0;raf=requestAnimationFrame(draw);
+  snowCtx.shadowBlur=0;snowRaf=requestAnimationFrame(drawSnow);
  }
- function stopSnow(){if(raf)cancelAnimationFrame(raf);raf=0;if(ctx)ctx.clearRect(0,0,w,h);}
+ function stopSnow(){if(snowRaf)cancelAnimationFrame(snowRaf);snowRaf=0;if(snowCtx)snowCtx.clearRect(0,0,sw,sh);}
  function startSnow(){
-  stopSnow();if(!isDesktop()||document.body.dataset.background!=="winter")return;
-  if(!canvas){canvas=document.createElement("canvas");canvas.id="uzpicSnow";canvas.setAttribute("aria-hidden","true");document.body.appendChild(canvas);ctx=canvas.getContext("2d",{alpha:true});}
-  resize();draw();
+  stopSnow();if(!desktop()||document.body.dataset.background!=="winter"||reduced()||document.hidden)return;
+  if(!snowCanvas){snowCanvas=document.createElement("canvas");snowCanvas.id="uzpicSnow";snowCanvas.setAttribute("aria-hidden","true");document.body.appendChild(snowCanvas);snowCtx=snowCanvas.getContext("2d",{alpha:true});}
+  resizeSnow();drawSnow();
  }
  function applyBackground(mode){
-  const selected=mode==="winter"&&isDesktop()?"winter":"original";
-  document.body.dataset.background=selected;picker.value=mode;
+  const selected=mode==="winter"&&desktop()?"winter":"original";
+  document.body.dataset.background=selected;if(picker)picker.value=mode;
   try{localStorage.setItem("uzpic-background-mode",mode);}catch(e){}
   if(selected==="winter")startSnow();else stopSnow();
  }
  let saved="original";try{saved=localStorage.getItem("uzpic-background-mode")||"original";}catch(e){}
- applyBackground(saved);
- picker.addEventListener("change",()=>applyBackground(picker.value));
- window.addEventListener("resize",()=>{if(document.body.dataset.background==="winter")startSnow();});
+ if(picker){applyBackground(saved);picker.addEventListener("change",()=>applyBackground(picker.value));}
+
+ // Mobile only: automatically choose an ambient seasonal animation from the calendar.
+ const mobile=()=>window.matchMedia("(max-width: 900px)").matches;
+ let seasonCanvas=null,seasonCtx=null,particles=[],seasonRaf=0,mw=0,mh=0,mdpr=1,lastFrame=0,currentSeason="";
+ function seasonForDate(){
+  const month=new Date().getMonth()+1;
+  if(month===12||month<=2)return "winter";
+  if(month>=3&&month<=5)return "spring";
+  if(month>=6&&month<=8)return "summer";
+  return "autumn";
+ }
+ function makeParticles(){
+  const season=currentSeason;
+  const base=Math.max(18,Math.round(mw*mh/19000));
+  const count=Math.min(season==="winter"?72:season==="autumn"?38:32,base);
+  particles=Array.from({length:count},()=>({
+   x:Math.random()*mw,y:Math.random()*mh,
+   size:season==="winter"?.8+Math.random()*2.1:season==="autumn"?5+Math.random()*7:2+Math.random()*4,
+   speed:season==="winter"?.7+Math.random()*1.6:season==="autumn"?.55+Math.random()*1.1:season==="spring"?.35+Math.random()*.8:.25+Math.random()*.65,
+   drift:(Math.random()-.5)*(season==="autumn"?1.5:season==="spring"?1.2:.65),
+   angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.045,alpha:season==="winter"?.28+Math.random()*.5:.22+Math.random()*.42,
+   hue:Math.random()
+  }));
+ }
+ function resizeMobileSeason(){
+  if(!seasonCanvas||!seasonCtx)return;
+  mdpr=Math.min(window.devicePixelRatio||1,1.35);mw=window.innerWidth;mh=window.innerHeight;
+  seasonCanvas.width=Math.round(mw*mdpr);seasonCanvas.height=Math.round(mh*mdpr);
+  seasonCtx.setTransform(mdpr,0,0,mdpr,0,0);makeParticles();
+ }
+ function drawPetal(ctx,p){
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.beginPath();ctx.ellipse(0,0,p.size*.48,p.size,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ }
+ function drawLeaf(ctx,p){
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.beginPath();ctx.moveTo(0,-p.size);ctx.quadraticCurveTo(p.size*.95,-p.size*.35,0,p.size);ctx.quadraticCurveTo(-p.size*.95,-p.size*.35,0,-p.size);ctx.fill();ctx.strokeStyle="rgba(80,45,15,.35)";ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(0,-p.size*.7);ctx.lineTo(0,p.size*.75);ctx.stroke();ctx.restore();
+ }
+ function drawSeason(timestamp){
+  if(!seasonCtx||!mobile()||document.hidden||reduced()){seasonRaf=0;return;}
+  if(timestamp-lastFrame<33){seasonRaf=requestAnimationFrame(drawSeason);return;}
+  lastFrame=timestamp;seasonCtx.clearRect(0,0,mw,mh);
+  const s=currentSeason;
+  for(const p of particles){
+   p.y+=p.speed;p.x+=p.drift+Math.sin(p.angle)*.28;p.angle+=p.spin;
+   if(p.y>mh+18){p.y=-18;p.x=Math.random()*mw;}
+   if(p.x<-20)p.x=mw+20;if(p.x>mw+20)p.x=-20;
+   seasonCtx.globalAlpha=p.alpha;
+   if(s==="winter"){
+    seasonCtx.fillStyle="#fff";seasonCtx.shadowColor="#fff";seasonCtx.shadowBlur=p.size>2?5:2;
+    seasonCtx.beginPath();seasonCtx.arc(p.x,p.y,p.size,0,Math.PI*2);seasonCtx.fill();seasonCtx.shadowBlur=0;
+   }else if(s==="autumn"){
+    seasonCtx.fillStyle=["#d87928","#e6a13b","#b94f25","#c9a13b"][Math.floor(p.hue*4)];drawLeaf(seasonCtx,p);
+   }else if(s==="spring"){
+    seasonCtx.fillStyle=["#ffc5df","#ffd7ed","#fff0f6","#f6b4d3"][Math.floor(p.hue*4)];drawPetal(seasonCtx,p);
+   }else{
+    seasonCtx.fillStyle=p.hue>.5?"#fff1a8":"#d8f5a0";
+    seasonCtx.shadowColor=seasonCtx.fillStyle;seasonCtx.shadowBlur=7;
+    seasonCtx.beginPath();seasonCtx.arc(p.x,p.y,p.size*.55,0,Math.PI*2);seasonCtx.fill();seasonCtx.shadowBlur=0;
+   }
+  }
+  if(s==="autumn"||s==="spring"){
+   // Occasional gentle breeze gives leaves and petals a natural drifting motion.
+  }
+  seasonCtx.globalAlpha=1;seasonRaf=requestAnimationFrame(drawSeason);
+ }
+ function stopMobileSeason(){
+  if(seasonRaf)cancelAnimationFrame(seasonRaf);seasonRaf=0;
+  if(seasonCtx)seasonCtx.clearRect(0,0,mw,mh);
+ }
+ function startMobileSeason(){
+  stopMobileSeason();
+  if(!mobile()||reduced()||document.hidden)return;
+  currentSeason=seasonForDate();document.body.dataset.mobileSeason=currentSeason;
+  if(!seasonCanvas){
+   seasonCanvas=document.createElement("canvas");seasonCanvas.id="uzpicMobileSeason";
+   seasonCanvas.setAttribute("aria-hidden","true");
+   seasonCanvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:18;display:block";
+   document.body.appendChild(seasonCanvas);seasonCtx=seasonCanvas.getContext("2d",{alpha:true});
+  }
+  resizeMobileSeason();lastFrame=0;seasonRaf=requestAnimationFrame(drawSeason);
+ }
+ function refreshAnimations(){
+  if(desktop()){stopMobileSeason();if(document.body.dataset.background==="winter")startSnow();}
+  else{stopSnow();startMobileSeason();}
+ }
+ if(!reduced())refreshAnimations();
+ window.addEventListener("resize",()=>{if(desktop()){stopMobileSeason();if(document.body.dataset.background==="winter")startSnow();}else{stopSnow();startMobileSeason();}});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){stopSnow();stopMobileSeason();}else refreshAnimations();});
+ window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change",()=>{if(reduced()){stopSnow();stopMobileSeason();}else refreshAnimations();});
 })();
 </script></body></html>
