@@ -22,10 +22,10 @@ async function generate(){
  if(!p){box.textContent="Avval prompt yozing.";return;}
  const ratio=document.getElementById("ratio").value;
  const style=document.getElementById("style").value;
- const dims={"1:1":[768,768],"16:9":[1024,576],"9:16":[576,1024]}[ratio]||[768,768];
+ const dims={"1:1":[1024,1024],"16:9":[1792,1024],"9:16":[1024,1792]}[ratio]||[1024,1024];
  const styleText={"Realistik":"photorealistic image","Anime":"anime illustration","3D":"3D rendered artwork","Roblox":"Roblox-inspired blocky 3D game art","2D":"2D digital illustration","Stickman":"simple stickman cartoon illustration"}[style]||style;
  const fullPrompt=p+", "+styleText+", vertical composition if portrait, no text, high quality";
- const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+"?width="+dims[0]+"&height="+dims[1]+"&nologo=true&seed="+Math.floor(Math.random()*1000000);
+ const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+"?model=flux&width="+dims[0]+"&height="+dims[1]+"&enhance=true&nologo=true&seed="+Math.floor(Math.random()*1000000);
  box.replaceChildren();
  const status=document.createElement("p");status.textContent="Rasm yaratilmoqda… Bu biroz vaqt olishi mumkin.";box.appendChild(status);
  const img=document.createElement("img");img.alt="UZPIC AI yaratgan rasm";img.className="generated-image";
