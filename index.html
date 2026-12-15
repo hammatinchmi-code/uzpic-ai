@@ -48,8 +48,8 @@ function buildImagePrompt(raw, style){
 function buildNegativePrompt(raw){
  const n=raw.trim().toLocaleLowerCase("uz");
  if(["toshkent","ташкент","tashkent","samarqand","samarkand","buxoro","bukhara"].includes(n))
-   return "portrait, close-up face, woman, man, human, person, selfie, headshot, beauty photo, studio portrait, unrelated subject, blurry, text";
- return "unrelated subject, random portrait, blurry, low resolution, distorted anatomy, extra limbs, text";
+   return "portrait, close-up face, woman, man, human, person, selfie, headshot, beauty photo, studio portrait, unrelated subject, blurry, text, letters, logo, signature, watermark";
+ return "unrelated subject, random portrait, blurry, low resolution, distorted anatomy, extra limbs, text, letters, logo, signature, watermark";
 }
 async function generate(){
  const p=document.getElementById("prompt").value.trim();
