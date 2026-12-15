@@ -391,44 +391,28 @@ function refreshTTSVoices(resetSelection=false){
  const voices=window.speechSynthesis.getVoices();
  const languageCode=lang.split("-")[0];
  const matches=voices.filter(v=>(v.lang||"").toLowerCase().replace("_","-").startsWith(languageCode+"-")||(v.lang||"").toLowerCase()===lang);
- const maleHints=/(male|man|david|mark|guy|james|daniel|george|alex|tom|fred|aaron|andrew|brian|eric|jason|lee|oliver|ryan|jorge|thomas)/i;
- const femaleHints=/(female|woman|zira|samantha|victoria|susan|karen|ava|jenny|aria|sara|linda|hazel|sophie|monica)/i;
+ const maleHints=/(male|man|david|mark|guy|james|daniel|george|alex|tom|fred|aaron|andrew|brian|eric|jason|lee|oliver|ryan|jorge|thomas|sardor|abr(or)?|akmal|jamshid|bobur|bekzod|nodir|shahzod)/i;
+ const femaleHints=/(female|woman|zira|samantha|victoria|susan|karen|ava|jenny|aria|sara|linda|hazel|sophie|monica|madina|sevara|malika|zilola|gulnoza|shahnoza|nodira)/i;
  const identifyGender=v=>{
   const label=(v.name||"")+" "+(v.voiceURI||"");
-  if(maleHints.test(label))return "male";
   if(femaleHints.test(label))return "female";
+  if(maleHints.test(label))return "male";
   return "unknown";
  };
  const genderMatches=gender==="all"?matches:matches.filter(v=>identifyGender(v)===gender);
- const chosen=genderMatches.length?genderMatches:matches;
+ const chosen=gender==="all"?matches:genderMatches;
  const previous=resetSelection?"":select.value;
  select.replaceChildren();
  if(!chosen.length){
   select.disabled=true;
-  const o=document.createElement("option");
-  o.value="";
-  o.textContent=voices.length?"Bu til uchun ovoz topilmadi":"Ovozlar hali yuklanmadi";
-  select.appendChild(o);
-  if(status)status.textContent=voices.length
-   ?(lang==="uz-uz"?"Qurilmada o‘zbekcha ovoz paketi yo‘q. Telefoningizga o‘zbekcha TTS ovozini o‘rnating.":"Qurilmada tanlangan til uchun ovoz paketi yo‘q. Telefonning TTS sozlamalarini tekshiring.")
-   :"Ovozlar yuklanmoqda. Bir necha soniya kuting…";
+  const o=document.createElement("option");o.value="";o.textContent=voices.length?"Bu jinsdagi ovoz topilmadi":"Ovozlar yuklanmoqda…";select.appendChild(o);
+  if(status)status.textContent=voices.length?(gender==="male"?"Bu tilda erkak ovozi qurilmangizda topilmadi. Ovoz paketi o‘rnatilmagan bo‘lishi mumkin.":"Bu tilda ayol ovozi qurilmangizda topilmadi. Ovoz paketi o‘rnatilmagan bo‘lishi mumkin."):"Ovozlar yuklanmoqda. Bir necha soniya kuting…";
   return;
  }
  select.disabled=false;
- chosen.forEach(v=>{
-  const o=document.createElement("option");
-  o.value=v.name;
-  o.textContent=v.name+" · "+v.lang;
-  select.appendChild(o);
- });
- const stillAvailable=chosen.some(v=>v.name===previous);
- select.value=stillAvailable?previous:chosen[0].name;
- const genderMatched=gender==="all"||genderMatches.length>0;
- if(status){
-  status.textContent=genderMatched
-   ?"Tanlangan til uchun "+chosen.length+" ta ovoz topildi."
-   :"Qurilma ovozlarning erkak/ayol turini aniq ko‘rsatmaydi. Til o‘zgarmadi; mavjud ovozlar ro‘yxatidan keraklisini tanlang.";
- }
+ chosen.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" · "+v.lang;select.appendChild(o);});
+ const stillAvailable=chosen.some(v=>v.name===previous);select.value=stillAvailable?previous:chosen[0].name;
+ if(status)status.textContent=gender==="all"?"Til uchun "+chosen.length+" ta ovoz topildi.":(gender==="female"?"Ayol":"Erkak")+" ovozi: "+chosen.length+" ta variant topildi.";
 }
 if("speechSynthesis" in window){window.speechSynthesis.onvoiceschanged=refreshTTSVoices;setTimeout(refreshTTSVoices,300);}
 function speakText(text,language,rate){
