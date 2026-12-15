@@ -412,8 +412,15 @@ function buildImagePrompt(raw, style){
   "bukhara":"BUKHARA, UZBEKISTAN. Wide travel photograph of the Poi-Kalyan complex, historic brick minarets, blue domes and ancient streets. Architecture is the subject."
  };
  const subject=known[normalized]||input;
- const styleText={"Realistik":"photorealistic, natural lighting and realistic textures","Anime":"anime illustration","3D":"high quality 3D rendered artwork","Roblox":"Roblox-inspired blocky 3D game aesthetic","2D":"clean 2D digital illustration","Stickman":"simple expressive stickman cartoon illustration"}[style]||"high quality digital artwork";
- return "Follow the user's request literally. Exact user prompt: "+input+". The named subject is the highest priority. Depict this subject: "+subject+". Preserve requested gender, age, number of people or objects, clothing, pose, action, setting, colors and composition. Never replace the named person or object with an unrelated subject. If the prompt is short, create a simple faithful depiction of exactly what is named. Style: "+styleText+". Clear composition, detailed coherent image. No added captions, logos or signatures.";
+ const styleText={
+  "Realistik":"STRICT PHOTOREALISTIC PHOTOGRAPH. Real camera optics, natural skin and materials, physically plausible lighting; absolutely not illustration, anime, cartoon or game art.",
+  "Anime":"STRICT 2D JAPANESE ANIME illustration with clean line art, cel shading and expressive anime design; not photorealistic, not 3D, not a screenshot.",
+  "3D":"STRICT polished 3D CGI render with dimensional geometry, realistic materials, studio-quality lighting and clear depth; not 2D or anime.",
+  "Roblox":"STRICT ROBLOX GAME ART STYLE. Every character must look like a recognizable Roblox avatar: simple blocky toy-like body, square/block head, rectangular torso, block-shaped arms and legs, classic Roblox proportions, smooth plastic materials, bright game-world lighting and a clearly rendered Roblox-style 3D environment. This must look like an actual Roblox game scene, NOT anime, NOT manga, NOT a realistic human, NOT a photograph, NOT a computer monitor, NOT a browser window, NOT a screenshot or UI mockup.",
+  "2D":"STRICT flat 2D digital illustration with clean shapes, crisp outlines and flat illustrative shading; no 3D render, no photo, no anime unless explicitly requested.",
+  "Stickman":"STRICT simple stick-figure cartoon with thin line limbs, simple round head and uncluttered illustrated background; not a realistic person, not anime, not 3D."
+ }[style]||"high quality digital artwork";
+ return "Create ONE finished image, not a picture of a screen or a picture inside a frame. Follow the user prompt as the exact subject and scene: "+input+". Subject details: "+subject+". Preserve the requested subject, gender, age, number of people or objects, clothing, pose, action, setting, colors and composition. Never substitute an unrelated person or object. Apply this visual style exactly and consistently: "+styleText+". Fill the entire canvas with the requested scene. No borders, no device frames, no browser windows, no interface elements, no captions, no text, no logos, no signatures, no watermark.";
 }
 function buildNegativePrompt(raw){
  const n=raw.trim().toLocaleLowerCase("uz");
@@ -437,7 +444,8 @@ async function generate(){
  const button=document.querySelector("#imagePanel .image-generate-btn");
  if(button){button.disabled=true;button.dataset.oldText=button.textContent;button.textContent="Yaratilmoqda…";}
  const seed=Math.floor(Math.random()*2147483647);
- const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+"?width="+dims[0]+"&height="+dims[1]+"&seed="+seed+"&nologo=true";
+ const negative=buildNegativePrompt(p)+" anime, manga, photorealistic human, computer screen, monitor frame, browser window, screenshot, user interface, border, watermark, logo, signature, text";
+ const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+"?width="+dims[0]+"&height="+dims[1]+"&seed="+seed+"&nologo=true&negative_prompt="+encodeURIComponent(negative);
  const img=document.createElement("img");img.className="generated-image";img.alt="UZPIC AI yaratgan rasm";img.referrerPolicy="no-referrer";
  const timeout=setTimeout(()=>{img.src="";finishError("Rasm xizmati vaqtida javob bermadi. Keyinroq qayta urinib ko‘ring.");},90000);
  let finished=false;
