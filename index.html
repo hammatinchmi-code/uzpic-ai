@@ -29,7 +29,27 @@ async function generate(){
  box.replaceChildren();
  const status=document.createElement("p");status.textContent="Rasm yaratilmoqda… Bu biroz vaqt olishi mumkin.";box.appendChild(status);
  const img=document.createElement("img");img.alt="UZPIC AI yaratgan rasm";img.className="generated-image";
- img.onload=()=>{box.replaceChildren(img);};
+ img.onload=()=>{
+   box.replaceChildren(img);
+   const tools=document.createElement("div");tools.className="tools";tools.style.marginTop="12px";
+   const dl=document.createElement("button");dl.className="btn primary";dl.type="button";dl.textContent="⬇ Rasmni yuklab olish";
+   dl.onclick=async()=>{
+     dl.disabled=true;dl.textContent="Yuklanmoqda…";
+     try{
+       const response=await fetch(url);
+       if(!response.ok)throw new Error("Download failed");
+       const blob=await response.blob();
+       const objectUrl=URL.createObjectURL(blob);
+       const a=document.createElement("a");a.href=objectUrl;a.download="uzpic-ai-image.png";document.body.appendChild(a);a.click();a.remove();
+       setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);
+       dl.textContent="✓ Yuklab olindi";
+     }catch(e){
+       dl.disabled=false;dl.textContent="Rasmni ochish / saqlash";
+       window.open(url,"_blank","noopener");
+     }
+   };
+   tools.appendChild(dl);box.appendChild(tools);
+ }; 
  img.onerror=()=>{box.textContent="Rasm xizmati hozir javob bermadi yoki bepul limit tugadi. Birozdan keyin qayta urinib ko‘ring.";};
  img.src=url;
 }
