@@ -431,56 +431,83 @@ function buildNegativePrompt(raw){
  return "unrelated subject, random portrait, blurry, low resolution, distorted anatomy, extra limbs, text, letters, logo, signature, watermark";
 }
 async function chooseImageOption(id,value){const select=document.getElementById(id);if(!select)return;select.value=value;const group=id==="ratio"?".ratio-choices":".style-choices";document.querySelectorAll(group+" .image-choice").forEach(button=>{const active=button.dataset.value===value;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});}
-function generate(){
+async function generate(){
  const p=document.getElementById("prompt").value.trim();
  const box=document.getElementById("imageResult");
- if(!p){box.textContent="Avval prompt yozing.";return;}
+ if(!p){box.textContent="Avval rasm uchun tavsif yozing.";return;}
  const ratio=document.getElementById("ratio").value;
  const style=document.getElementById("style").value;
- const ratioText={"1:1":"square 1:1 composition","16:9":"wide landscape 16:9 composition","9:16":"vertical portrait 9:16 composition"}[ratio]||"square composition";
- const fullPrompt=buildImagePrompt(p,style)+"\n\nOUTPUT FORMAT: "+ratioText+". In Google Flow, choose Image and set the same aspect ratio before generating.";
+ const sizes={"1:1":[512,512],"16:9":[576,320],"9:16":[320,576]};
+ const [width,height]=sizes[ratio]||sizes["1:1"];
+ const prompt=buildImagePrompt(p,style);
  box.replaceChildren();
- const title=document.createElement("p");
- title.textContent="Google Flow uchun tayyor prompt:";
- box.appendChild(title);
- const info=document.createElement("p");
- info.className="muted";
- info.textContent="Prompt nusxalanadi va Google Flow ochiladi. Flow ichida Image rejimini tanlang, formatni "+ratio+" qiling va promptni joylashtirib Generate bosing.";
- box.appendChild(info);
- const field=document.createElement("textarea");
- field.className="field";
- field.rows=7;
- field.readOnly=true;
- field.value=fullPrompt;
- field.setAttribute("aria-label","Google Flow uchun tayyor prompt");
- box.appendChild(field);
- const tools=document.createElement("div");
- tools.className="tools";
- tools.style.marginTop="12px";
- const copy=document.createElement("button");
- copy.type="button";
- copy.className="btn primary";
- copy.textContent="Promptni nusxalash";
- copy.onclick=async()=>{
-  try{
-   await navigator.clipboard.writeText(fullPrompt);
-   copy.textContent="Nusxalandi ✓";
-  }catch(e){
-   field.focus();field.select();
-   copy.textContent="Matn belgilandi — Nusxalashni tanlang";
+ const status=document.createElement("p");
+ status.className="muted";
+ status.textContent="Rasm UZPIC AI ichida yaratilmoqda. Bepul navbat sabab biroz kutishingiz mumkin…";
+ box.appendChild(status);
+ const progress=document.createElement("div");
+ progress.className="image-progress";
+ progress.setAttribute("role","status");
+ progress.textContent="AI modelga so‘rov yuborilmoqda…";
+ box.appendChild(progress);
+ const button=document.querySelector('[onclick="generate()"]');
+ if(button){button.disabled=true;button.dataset.oldText=button.textContent;button.textContent="Yaratilmoqda…";}
+ const headers={"Content-Type":"application/json","apikey":"0000000000","Client-Agent":"UZPIC-AI:1.0:public-web"};
+ try{
+  const submit=await fetch("https://aihorde.net/api/v2/generate/async",{
+   method:"POST",headers,
+   body:JSON.stringify({
+    prompt:prompt+" ### "+buildNegativePrompt(p),
+    params:{width,height,steps:20,n:1,cfg_scale:7,sampler_name:"k_euler",karras:true,clip_skip:1,tiling:false},
+    nsfw:false,censor_nsfw:true,models:[],r2:true,shared:false,slow_workers:false,dry_run:false,replacement_filter:true
+   })
+  });
+  const accepted=await submit.json().catch(()=>({}));
+  if(!submit.ok){
+   if(submit.status===429||accepted.message==="TooManyPrompts") throw new Error("Bepul AI navbati hozir band. Bir necha daqiqadan keyin qayta urinib ko‘ring.");
+   throw new Error(accepted.message||("AI xizmati HTTP "+submit.status));
   }
- };
- tools.appendChild(copy);
- const open=document.createElement("a");
- open.className="btn";
- open.href="https://labs.google/fx/tools/flow";
- open.target="_blank";
- open.rel="noopener noreferrer";
- open.textContent="Google Flow’ni ochish ↗";
- tools.appendChild(open);
- box.appendChild(tools);
- try{navigator.clipboard.writeText(fullPrompt).then(()=>{copy.textContent="Prompt nusxalandi ✓";}).catch(()=>{});}catch(e){}
- try{window.open("https://labs.google/fx/tools/flow","_blank","noopener");}catch(e){}
+  if(!accepted.id) throw new Error(accepted.message||"AI so‘rovi qabul qilinmadi.");
+  progress.textContent="Navbatga qo‘yildi. Rasm tayyorlanishi kutilmoqda…";
+  let check={},attempt=0;
+  while(attempt<150){
+   await new Promise(resolve=>setTimeout(resolve,4000));
+   const res=await fetch("https://aihorde.net/api/v2/generate/check/"+encodeURIComponent(accepted.id),{headers});
+   check=await res.json().catch(()=>({}));
+   if(!res.ok) throw new Error(check.message||("Holatni tekshirishda HTTP "+res.status));
+   if(check.faulted) throw new Error("Bu safar rasm yaratilmadi. Boshqa prompt bilan qayta urinib ko‘ring.");
+   if(check.finished>=1) break;
+   attempt++;
+   const wait=check.wait_time?Math.max(1,Math.ceil(check.wait_time)):"";
+   progress.textContent=wait?"Rasm navbatda. Taxminiy kutish: "+wait+" soniya…":"Rasm navbatda. Kuting…";
+  }
+  if(check.finished<1) throw new Error("Bepul navbat uzoq davom etmoqda. Keyinroq qayta urinib ko‘ring.");
+  progress.textContent="Rasm tayyor! Natija yuklanmoqda…";
+  const result=await fetch("https://aihorde.net/api/v2/generate/status/"+encodeURIComponent(accepted.id),{headers});
+  const data=await result.json().catch(()=>({}));
+  if(!result.ok) throw new Error(data.message||("Natijani olishda HTTP "+result.status));
+  const generated=data.generations&&data.generations[0]&&data.generations[0].img;
+  if(!generated) throw new Error("AI rasm qaytarmadi. Boshqa prompt bilan urinib ko‘ring.");
+  const imageUrl=/^https?:\/\//i.test(generated)?generated:"data:image/webp;base64,"+generated;
+  box.replaceChildren();
+  const done=document.createElement("p");
+  done.textContent="Rasm UZPIC AI ichida yaratildi.";
+  box.appendChild(done);
+  const img=document.createElement("img");
+  img.src=imageUrl;img.alt=p;img.loading="lazy";
+  img.style.display="block";img.style.width="100%";img.style.maxWidth="100%";img.style.height="auto";img.style.borderRadius="16px";img.style.marginTop="12px";
+  box.appendChild(img);
+  const tools=document.createElement("div");tools.className="tools";tools.style.marginTop="12px";
+  const download=document.createElement("a");download.className="btn primary";download.href=imageUrl;download.download="uzpic-ai-image.webp";download.textContent="↓ Rasmni yuklab olish";
+  tools.appendChild(download);box.appendChild(tools);
+ }catch(error){
+  box.replaceChildren();
+  const message=document.createElement("p");message.className="muted";
+  message.textContent=error&&error.message?error.message:"Rasm yaratishda xatolik yuz berdi. Qayta urinib ko‘ring.";
+  box.appendChild(message);
+ }finally{
+  if(button){button.disabled=false;button.textContent=button.dataset.oldText||"Rasm yaratish ✦";}
+ }
 }
 </script>
 <script>
