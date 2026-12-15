@@ -9,12 +9,12 @@ The public GitHub Pages site cannot safely store shared provider API keys. This 
 Provider order: Groq -> Gemini -> Kilo free gateway. Groq and Gemini are optional secrets. Kilo is a best-effort no-key fallback; it may rate-limit or change availability.
 
 ## Deploy
-1. Create a Cloudflare Worker named `uzpic-ai-api` and upload this folder's `worker.js` with `wrangler.toml`, or deploy it using Wrangler.
-2. In Worker Settings -> Variables and Secrets, add encrypted secrets named `GROQ_API_KEY` and/or `GEMINI_API_KEY`. Never put keys in GitHub files or browser code.
-3. Keep the deployed Worker URL private until its secrets are configured. The allowed website origin is currently `https://hammatinchmi-code.github.io`.
-4. Set `UZPIC_API_BASE` in `index.html` to the Worker origin (for example `https://uzpic-ai-api.YOUR-SUBDOMAIN.workers.dev`), then commit and test.
-
-Free quotas are limited and can change. Gemini free-tier data handling may differ from paid-tier handling; do not send passwords, private documents, or sensitive personal data.
+1. An adult account owner should create a Cloudflare account and a Worker named `uzpic-ai-api`.
+2. In Cloudflare Worker Settings -> Variables and Secrets, add encrypted secrets `GROQ_API_KEY` and/or `GEMINI_API_KEY`. Never put keys in GitHub files or browser code.
+3. In GitHub repository Settings -> Secrets and variables -> Actions, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+4. The workflow `.github/workflows/deploy-uzpic-worker.yml` deploys the Worker when backend files change or when manually run from Actions.
+5. Set the `content` of the `<meta name="uzpic-api-base">` tag in `index.html` to the deployed Worker origin (for example `https://uzpic-ai-api.YOUR-SUBDOMAIN.workers.dev`), then commit and test.
+6. After deploy, check `GET /api/health`. It reports whether Groq/Gemini secrets are configured, without exposing their values.
 
 ## Important product limits
 This backend provides text chat only. It does not create video. The current Video Studio creates an AI still image (prompt mode) or animates an uploaded image in the browser and exports a supported WebM/MP4 format. A genuine text-to-video model requires a separate video inference provider and its own access/quota. Do not label the current animation as full AI video generation.
